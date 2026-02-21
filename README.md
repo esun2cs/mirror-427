@@ -27,6 +27,8 @@ We conduct our meetings through Discord: https://discord.gg/URFpvrJz
 **Members present:**
 List the NetID of the people who attended the meeting
 
+delin2, aamaleka, enyasun2, ashwini9, emagutu2, pochunk2, weiw15, liyangw4
+
 **Meeting notes:**
 Explain the overall team progress and a summary of discussion
 
