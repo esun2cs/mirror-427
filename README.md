@@ -12,7 +12,7 @@ The code for CS427 Android app.
 |Enya Sun|enyasun2|esun2cs|Dev|Python, Java|
 |Ashwini Arun|ashwini9|ashwiniarun22|Dev|Python, Java|
 |Eric Magutu|emagutu2|emagutu|Dev|Python, Java|
-|      |       |           |      |            |
+|Po-Chun Kuo|pochunk2|ginok64|Dev|JavaScirpt, Python, Java|
 |      |       |           |      |            |
 |      |       |           |      |            |
 
