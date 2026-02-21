@@ -11,7 +11,7 @@ The code for CS427 Android app.
 |Ameya Malekar|aamalekar|AmeyaMalekar|Dev|Java, Python|
 |Enya Sun|enyasun2|esun2cs|Dev|Python, Java|
 |Ashwini Arun|ashwini9|ashwiniarun22|Dev|Python, Java|
-|      |       |           |      |            |
+|Eric Magutu|emagutu2|emagutu|Dev|Python, Java|
 |      |       |           |      |            |
 |      |       |           |      |            |
 |      |       |           |      |            |
