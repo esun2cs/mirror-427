@@ -20,6 +20,7 @@ The code for CS427 Android app.
 
 **Meeting time:**
 **Meeting location (Zoom link):**
+We conduct our meetings through Discord: https://discord.gg/URFpvrJz
 
 ### Project Week 1
 
