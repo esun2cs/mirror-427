@@ -18,7 +18,7 @@ The code for CS427 Android app.
 
 ## Weekly Progress Reports
 
-**Meeting time: 1:30PM CST**
+**Meeting time: Mondays, 1:30PM CST**
 **Meeting location (Zoom link):**
 We conduct our meetings through Discord: https://discord.gg/URFpvrJz
 
