@@ -29,6 +29,7 @@ List the NetID of the people who attended the meeting
 
 **Meeting notes:**
 Explain the overall team progress and a summary of discussion
+
 This week we took care of introductions and establishing a method of communication. We created a Discord server where we communicated to finalize member roles and ensure our deliverables are all taken care of. We also setup a weekly meeting time.
 
 | NetID | Progress from last week | Tasks for next week |
