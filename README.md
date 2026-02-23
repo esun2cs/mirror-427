@@ -8,7 +8,7 @@ The code for CS427 Android app.
 | Name | NetID | GitHub ID | Role | Experience |
 |------|-------|-----------|------|------------|
 |De Lin|delin2 |hexasix    |Tech Lead|JavaScirpt, Python, Rust|
-|Ameya Malekar|aamaleka|AmeyaMalekar|Manager|Python, Java|
+|Ameya Malekar|malekar2|AmeyaMalekar|Manager|Python, Java|
 |Enya Sun|enyasun2|esun2cs|Dev|Python, Java|
 |Ashwini Arun|ashwini9|ashwiniarun22|Dev|Python, Java|
 |Eric Magutu|emagutu2|emagutu|Dev|Python, Java|
@@ -27,7 +27,7 @@ We conduct our meetings through Discord: https://discord.gg/URFpvrJz
 **Members present:**
 List the NetID of the people who attended the meeting
 
-delin2, aamaleka, enyasun2, ashwini9, emagutu2, pochunk2, weiw15, liyangw4
+delin2, malekar2, enyasun2, ashwini9, emagutu2, pochunk2, weiw15, liyangw4
 
 **Meeting notes:**
 Explain the overall team progress and a summary of discussion
@@ -37,7 +37,7 @@ This week we took care of introductions and establishing a method of communicati
 | NetID | Progress from last week | Tasks for next week |
 |-------|-------------------------|---------------------|
 |delin2|Setup github repo and Discord server|Handle any github issues that arise, prep next submission pdf|
-|aamaleka|Setup dev env, pushed some changes for deliverable|Check in with members to ensure progress, update meeting notes.|
+|malekar2|Setup dev env, pushed some changes for deliverable|Check in with members to ensure progress, update meeting notes.|
 |enyasun2|Setup dev env, created our submission pdf|Next dev tasks (tbd)|
 |ashwini9|Setup dev env           |Next dev tasks (tbd)|
 |emagutu2|Setup dev env           |Next dev tasks (tbd)|
