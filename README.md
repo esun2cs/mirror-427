@@ -50,19 +50,23 @@ This week we took care of introductions and establishing a method of communicati
 **Members present:**
 List the NetID of the people who attended the meeting
 
+malekar2, enyasun2, ashwini9, emagutu2, pochunk2
+
 **Meeting notes:**
 Explain the overall team progress and a summary of discussion
 
+This week we made a plan for our next 2 deliverables, the 4th Credit Hour Github Setup, and Iteration 2: Requirements Engineering. Our tech lead is going to take care of the github work, while the rest of us will first work on drafting some requirements for Iteration 2. Then in our meeting next week, we will review the requirements and collaborate to work on the diagrams accordingly.
+
 | NetID | Progress from last week | Tasks for next week |
 |-------|-------------------------|---------------------|
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
+|delin2|Setup 4th credit hour github repo|Review requirements for Iteration 2, work on diagrams|
+|malekar2|Meeting notes, planned out next steps|Review requirements for Iteration 2, work on diagrams|
+|enyasun2|Planned out next steps, started creating a requirement for Iteration 2|Finish a requirement for Iteration 2, work on diagrams|
+|ashwini9|Planned out next steps, started creating a requirement for Iteration 2|Finish a requirement for Iteration 2, work on diagrams|
+|emagutu2|Planned out next steps, started creating a requirement for Iteration 2|Finish a requirement for Iteration 2, work on diagrams|
+|pochunk2|Planned out next steps, started creating a requirement for Iteration 2|Finish a requirement for Iteration 2, work on diagrams|
+|weiw15|Started creating a requirement for Iteration 2|Finish a requirement for Iteration 2, work on diagrams|
+|liyangw4|Started creating a requirement for Iteration 2|Finish a requirement for Iteration 2, work on diagrams|
 
 ### Project Week 3
 
