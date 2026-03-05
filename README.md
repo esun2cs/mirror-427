@@ -14,7 +14,7 @@ The code for CS427 Android app.
 |Eric Magutu|emagutu2|emagutu|Dev|Python, Java|
 |Po-Chun Kuo|pochunk2|ginok64|Dev|JavaScript, Python, Java|
 |Wei Wang|weiw15|W294951402|Dev|C++, Python, Java|
-|Liyang Wan|liyangw4|           |Dev|            |
+|Liyang Wan|liyangw4|LiyangWan  |Dev|C++, Python, Java|
 
 ## Weekly Progress Reports
 
