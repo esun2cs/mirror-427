@@ -89,7 +89,7 @@ We discussed our progress on Iteration 2 and made a plan to finish things up and
 |emagutu2|Worked on Iteration 2 requirements and class diagram|Get started on Iteration 3, and 4th Credit Hour|
 |pochunk2|Worked on Iteration 2 requirements|Get started on Iteration 3, and 4th Credit Hour|
 |weiw15|Worked on Iteration 2 requirements and class diagram|Get started on Iteration 3, and 4th Credit Hour|
-|liyangw4|Worked on Iteration 2 requirements|Finish a requirement for Iteration 2, work on diagrams|
+|liyangw4|Worked on Iteration 2 requirements|Get started on Iteration 3, and 4th Credit Hour|
 
 ### Project Week 4
 
