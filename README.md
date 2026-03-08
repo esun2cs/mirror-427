@@ -73,19 +73,23 @@ This week we made a plan for our next 2 deliverables, the 4th Credit Hour Github
 **Members present:**
 List the NetID of the people who attended the meeting
 
+malekar2, enyasun2, ashwini9, emagutu2, pochunk2
+
 **Meeting notes:**
 Explain the overall team progress and a summary of discussion
 
+We discussed our progress on Iteration 2 and made a plan to finish things up and review the whole deliverable as a group. We also did some of the initial setup for the 4th Credit Hour assignment.
+
 | NetID | Progress from last week | Tasks for next week |
 |-------|-------------------------|---------------------|
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
+|delin2|Worked on Iteration 2 transition diagram|Get started on Iteration 3, and 4th Credit Hour|
+|malekar2|Worked on Iteration 2 requirements and class diagram|Get started on Iteration 3, and 4th Credit Hour|
+|enyasun2|Worked on Iteration 2 requirements and class diagram|Get started on Iteration 3, and 4th Credit Hour|
+|ashwini9|Worked on Iteration 2 requirements|Get started on Iteration 3, and 4th Credit Hour|
+|emagutu2|Worked on Iteration 2 requirements and class diagram|Get started on Iteration 3, and 4th Credit Hour|
+|pochunk2|Worked on Iteration 2 requirements|Get started on Iteration 3, and 4th Credit Hour|
+|weiw15|Worked on Iteration 2 requirements and class diagram|Get started on Iteration 3, and 4th Credit Hour|
+|liyangw4|Worked on Iteration 2 requirements|Finish a requirement for Iteration 2, work on diagrams|
 
 ### Project Week 4
 
