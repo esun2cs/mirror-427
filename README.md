@@ -96,19 +96,23 @@ We discussed our progress on Iteration 2 and made a plan to finish things up and
 **Members present:**
 List the NetID of the people who attended the meeting
 
+delin2, pochunk2, enyasun2
+
 **Meeting notes:**
 Explain the overall team progress and a summary of discussion
 
+We planned to start looking into iteration 3 and also the 4th Credit Hour assignment setup. Right now, we plan to explore the existing codebase and then have a couple of our devs do the API key setup.
+
 | NetID | Progress from last week | Tasks for next week |
 |-------|-------------------------|---------------------|
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
+|delin2|Start looking at Iteration 3 and get 4th credit hour assignment setup|Work on 4th credit hour tasks|
+|malekar2|Start looking at Iteration 3 and get 4th credit hour assignment setup|Work on 4th credit hour tasks|
+|enyasun2|Start looking at Iteration 3 and get 4th credit hour assignment setup|Implement a feature for Iteration 3|
+|ashwini9|Start looking at Iteration 3 and get 4th credit hour assignment setup|Implement a feature for Iteration 3|
+|emagutu2|Start looking at Iteration 3 and get 4th credit hour assignment setup|Implement a feature for Iteration 3|
+|pochunk2|Start looking at Iteration 3 and get 4th credit hour assignment setup|Implement a feature for Iteration 3|
+|weiw15|Start looking at Iteration 3 and get 4th credit hour assignment setup|Implement a feature for Iteration 3|
+|liyangw4|Start looking at Iteration 3 and get 4th credit hour assignment setup|Implement a feature for Iteration 3|
 
 ### Project Week 5
 
