@@ -96,7 +96,7 @@ We discussed our progress on Iteration 2 and made a plan to finish things up and
 **Members present:**
 List the NetID of the people who attended the meeting
 
-delin2, pochunk2, enyasun2
+delin2, pochunk2, enyasun2, liyangw4
 
 **Meeting notes:**
 Explain the overall team progress and a summary of discussion
