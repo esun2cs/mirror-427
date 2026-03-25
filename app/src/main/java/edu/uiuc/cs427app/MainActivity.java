@@ -31,10 +31,27 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         Button buttonLA = findViewById(R.id.buttonLA);
         Button buttonNew = findViewById(R.id.buttonAddLocation);
 
+        // Added logout button
+        Button logoutBtn = findViewById(R.id.buttonLogout);
+
         buttonChampaign.setOnClickListener(this);
         buttonChicago.setOnClickListener(this);
         buttonLA.setOnClickListener(this);
         buttonNew.setOnClickListener(this);
+
+        // LoginAuth portion
+        String username = getIntent().getStringExtra("username");
+        if (username != null) {
+            setTitle("Team 301 - " + username);
+        }
+
+        // Logout button logic
+        logoutBtn.setOnClickListener(v -> {
+            Intent intent = new Intent(this, LogInAuthActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(intent);
+            finish();
+        });
 
     }
 
@@ -59,4 +76,3 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         }
     }
 }
-
