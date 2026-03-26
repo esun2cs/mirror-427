@@ -18,10 +18,6 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.navigation.ui.AppBarConfiguration;
-
-import edu.uiuc.cs427app.databinding.ActivityMainBinding;
-
 import android.widget.Button;
 
 import org.json.JSONArray;
@@ -43,8 +39,6 @@ import java.util.Set;
 
 public class MainActivity extends AppCompatActivity {
 
-    private AppBarConfiguration appBarConfiguration;
-    private ActivityMainBinding binding;
     private LinearLayout locationsContainer;
     private TextView emptyLocationsText;
     private String username;
@@ -455,8 +449,8 @@ public class MainActivity extends AppCompatActivity {
             JSONArray arr = new JSONArray(raw);
             for (int i = 0; i < arr.length(); i++) {
                 String c = arr.optString(i, "").trim();
-                if (!c.isEmpty() && addCityIfMissing(c)) {
-                    // added
+                if (!c.isEmpty()) {
+                    addCityIfMissing(c);
                 }
             }
         } catch (JSONException ignored) {
