@@ -33,7 +33,7 @@
             android:layout_height="wrap_content"
             android:paddingTop="12dp"
             android:paddingBottom="12dp"
-            android:text="No locations yet. Tap “Add a location” to get started."
+            android:text="No locations yet. Tap \'Add a location\' to get started."
             android:visibility="visible" />
 
         <ScrollView
