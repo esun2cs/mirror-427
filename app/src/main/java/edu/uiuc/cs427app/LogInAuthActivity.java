@@ -124,6 +124,8 @@ public class LogInAuthActivity extends AppCompatActivity {
                 String urlStr = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + apiKey;
                 URL url = new URL(urlStr);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setConnectTimeout(15000);
+                conn.setReadTimeout(15000);
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Content-Type", "application/json");
                 conn.setDoOutput(true);
@@ -138,15 +140,22 @@ public class LogInAuthActivity extends AppCompatActivity {
                 os.write(requestBody.getBytes("UTF-8"));
                 os.close();
 
-                // Read the response
+                // Read the response (or error stream on failure)
+                int responseCode = conn.getResponseCode();
                 BufferedReader br = new BufferedReader(
-                        new InputStreamReader(conn.getInputStream(), "UTF-8"));
+                        new InputStreamReader(
+                                responseCode >= 400 ? conn.getErrorStream() : conn.getInputStream(),
+                                "UTF-8"));
                 StringBuilder response = new StringBuilder();
                 String line;
                 while ((line = br.readLine()) != null) {
                     response.append(line);
                 }
                 br.close();
+
+                if (responseCode >= 400) {
+                    throw new RuntimeException("API returned HTTP " + responseCode + ": " + response);
+                }
 
                 // Parse the response JSON to get the text
                 JSONObject json = new JSONObject(response.toString());
