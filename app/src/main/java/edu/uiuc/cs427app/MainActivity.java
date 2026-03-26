@@ -37,6 +37,14 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 
+/**
+ * Main screen of the app, displayed after successful authentication.
+ * Shows a dynamic, per-user list of city locations with buttons to view
+ * weather details or remove each city. Cities are validated against the
+ * Nominatim geocoding API before being added. The title bar displays the
+ * authenticated username, and LLM-generated theme colors are applied to
+ * all UI elements.
+ */
 public class MainActivity extends AppCompatActivity {
 
     private LinearLayout locationsContainer;
@@ -46,6 +54,13 @@ public class MainActivity extends AppCompatActivity {
     private int themeTextColor;
     private final ArrayList<String> cities = new ArrayList<>();
 
+    /**
+     * Initializes the main screen. Sets up click listeners for city buttons,
+     * the add-location button, and the logout button. Retrieves the username
+     * from the launching Intent and displays it in the title bar.
+     *
+     * @param savedInstanceState the saved instance state bundle, or null
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
