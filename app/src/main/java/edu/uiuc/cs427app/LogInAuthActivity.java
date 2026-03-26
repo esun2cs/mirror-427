@@ -1,38 +1,38 @@
 package edu.uiuc.cs427app;
 
-import android.os.Bundle;
-
-//import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-//import androidx.core.graphics.Insets;
-//import androidx.core.view.ViewCompat;
-//import androidx.core.view.WindowInsetsCompat;
-
 import android.accounts.Account;
 import android.accounts.AccountManager;
 import android.content.Intent;
-//import android.os.Bundle;
-//import android.view.View;
-import android.widget.*;
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.util.Log;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import org.json.JSONObject;
+import java.io.OutputStream;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+
+//activity for user login and signup with llm driven ui theme generation
 
 public class LogInAuthActivity extends AppCompatActivity {
 
-    private EditText usernameInput, passwordInput;
-    private AccountManager accountManager;
+    private static final String TAG = "LogInAuthActivity";
     private static final String ACCOUNT_TYPE = "edu.uiuc.cs427app";
+    private static final String PREFS_NAME = "user_themes";
 
-//    @Override
-//    protected void onCreate(Bundle savedInstanceState) {
-//        super.onCreate(savedInstanceState);
-//        EdgeToEdge.enable(this);
-//        setContentView(R.layout.activity_log_in_authentication);
-//        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-//            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-//            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-//            return insets;
-//        });
-//    }
+    private EditText usernameInput, passwordInput, themeInput;
+    private AccountManager accountManager;
 
+
+    //initializes activity and sets up ui components and click listeners
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -40,6 +40,7 @@ public class LogInAuthActivity extends AppCompatActivity {
 
         usernameInput = findViewById(R.id.editUsername);
         passwordInput = findViewById(R.id.editPassword);
+        themeInput = findViewById(R.id.editThemeDescription);
 
         accountManager = AccountManager.get(this);
 
@@ -48,43 +49,29 @@ public class LogInAuthActivity extends AppCompatActivity {
 
         loginBtn.setOnClickListener(v -> login());
         signupBtn.setOnClickListener(v -> signup());
-
-        // Spinner ??
-        Spinner spinner = findViewById(R.id.spinnerLayout);
-
-        String[] layouts = {"Default", "Dark", "Large Text"};
-
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_spinner_dropdown_item,
-                layouts
-        );
-
-        spinner.setAdapter(adapter);
     }
 
     // Existing user login
     private void login() {
-        String username = usernameInput.getText().toString();
-        String password = passwordInput.getText().toString();
-
-        Account[] accounts = accountManager.getAccountsByType(ACCOUNT_TYPE);
+        String username = usernameInput.getText().toString().trim();
+        String password = passwordInput.getText().toString().trim();
 
         if (username.isEmpty() || password.isEmpty()) {
             Toast.makeText(this, "Enter username and password", Toast.LENGTH_SHORT).show();
             return;
         }
 
+        Account[] accounts = accountManager.getAccountsByType(ACCOUNT_TYPE);
         for (Account acc : accounts) {
             if (acc.name.equals(username)) {
                 String storedPassword = accountManager.getPassword(acc);
                 if (storedPassword != null && storedPassword.equals(password)) {
-                    goToMain(username);
+                    String savedTheme = loadThemeDescriptionForUser(username);
+                    generateAndApplyTheme(savedTheme, username);
                     return;
                 }
             }
         }
-
         Toast.makeText(this, "Invalid credentials", Toast.LENGTH_SHORT).show();
     }
 
@@ -92,30 +79,127 @@ public class LogInAuthActivity extends AppCompatActivity {
     private void signup() {
         String username = usernameInput.getText().toString().trim();
         String password = passwordInput.getText().toString().trim();
+        String themeDescription = themeInput.getText().toString().trim();
 
-        // check if username ro password are empty
         if (username.isEmpty() || password.isEmpty()) {
             Toast.makeText(this, "Username and password cannot be empty", Toast.LENGTH_SHORT).show();
             return;
+        }
+
+        if (themeDescription.isEmpty()) {
+            themeDescription = "clean and minimal";
         }
 
         Account account = new Account(username, ACCOUNT_TYPE);
         boolean success = accountManager.addAccountExplicitly(account, password, null);
 
         if (success) {
-            Toast.makeText(this, "Account created", Toast.LENGTH_SHORT).show();
-            goToMain(username);
+            Toast.makeText(this, "Account created!", Toast.LENGTH_SHORT).show();
+            saveThemeDescriptionForUser(username, themeDescription);
+            generateAndApplyTheme(themeDescription, username);
         } else {
             Toast.makeText(this, "User already exists", Toast.LENGTH_SHORT).show();
         }
     }
 
-    // Navigate to MainActivity
-    private void goToMain(String username) {
+
+    //calls gemini api directly using HttpURLConnection
+    //runs on a background thread to avoid blocking the UI
+    //falls ack to default theme if api call fails
+    private void generateAndApplyTheme(String themeDescription, String username) {
+        String apiKey = getString(R.string.gemini_api_key);
+        String prompt = ThemeHelper.buildPrompt(themeDescription);
+
+        Toast.makeText(this, "Generating your theme...", Toast.LENGTH_SHORT).show();
+
+        new Thread(() -> {
+            try {
+                // Build the REST API URL
+                String urlStr = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + apiKey;
+                URL url = new URL(urlStr);
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/json");
+                conn.setDoOutput(true);
+
+                // Build the JSON request body
+                String requestBody = "{\"contents\":[{\"parts\":[{\"text\":\""
+                        + prompt.replace("\"", "\\\"").replace("\n", "\\n")
+                        + "\"}]}]}";
+
+                // Send the request
+                OutputStream os = conn.getOutputStream();
+                os.write(requestBody.getBytes("UTF-8"));
+                os.close();
+
+                // Read the response
+                BufferedReader br = new BufferedReader(
+                        new InputStreamReader(conn.getInputStream(), "UTF-8"));
+                StringBuilder response = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) {
+                    response.append(line);
+                }
+                br.close();
+
+                // Parse the response JSON to get the text
+                JSONObject json = new JSONObject(response.toString());
+                String resultText = json
+                        .getJSONArray("candidates")
+                        .getJSONObject(0)
+                        .getJSONObject("content")
+                        .getJSONArray("parts")
+                        .getJSONObject(0)
+                        .getString("text");
+
+                Log.d(TAG, "Gemini response: " + resultText);
+
+                ThemeHelper.Theme theme = ThemeHelper.parseTheme(resultText);
+                saveThemeColorsForUser(username, theme);
+                runOnUiThread(() -> goToMain(username, theme));
+
+            } catch (Exception e) {
+                Log.e(TAG, "Gemini API call failed: " + e.getMessage(), e);
+                ThemeHelper.Theme defaultTheme = ThemeHelper.getDefaultTheme();
+                runOnUiThread(() -> goToMain(username, defaultTheme));
+            }
+        }).start();
+    }
+
+
+    //saves user's theme description to SharedPreferences
+    private void saveThemeDescriptionForUser(String username, String description) {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        prefs.edit().putString(username + "_description", description).apply();
+    }
+
+
+    //loads saved theme description for a given user
+    private String loadThemeDescriptionForUser(String username) {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        return prefs.getString(username + "_description", "clean and minimal");
+    }
+
+
+    //saves the generated theme colors for a user to SharedPreferences
+    private void saveThemeColorsForUser(String username, ThemeHelper.Theme theme) {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        prefs.edit()
+                .putInt(username + "_bg", theme.backgroundColor)
+                .putInt(username + "_text", theme.textColor)
+                .putInt(username + "_accent", theme.accentColor)
+                .apply();
+    }
+
+
+    //navigates to MainActivity with username and theme colors
+    private void goToMain(String username, ThemeHelper.Theme theme) {
         Intent intent = new Intent(this, MainActivity.class);
         intent.putExtra("username", username);
+        intent.putExtra("bgColor", theme.backgroundColor);
+        intent.putExtra("textColor", theme.textColor);
+        intent.putExtra("accentColor", theme.accentColor);
         startActivity(intent);
         finish();
     }
-
 }

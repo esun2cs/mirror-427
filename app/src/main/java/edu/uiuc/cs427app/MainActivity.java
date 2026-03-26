@@ -48,6 +48,8 @@ public class MainActivity extends AppCompatActivity {
     private LinearLayout locationsContainer;
     private TextView emptyLocationsText;
     private String username;
+    private int themeAccentColor;
+    private int themeTextColor;
     private final ArrayList<String> cities = new ArrayList<>();
 
     @Override
@@ -55,34 +57,51 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // Initializing the UI components
-        // The list of locations should be customized per user and is empty on login.
+        // Get theme colors passed from LogInAuthActivity
+        themeAccentColor = getIntent().getIntExtra("accentColor", 0xFF6200EE);
+        themeTextColor = getIntent().getIntExtra("textColor", 0xFF000000);
+        int bgColor = getIntent().getIntExtra("bgColor", 0xFFFFFFFF);
+
+        // Apply background color to the main layout
+        View mainLayout = findViewById(R.id.mainLayout);
+        mainLayout.setBackgroundColor(bgColor);
+
+        // Apply text color to static TextViews
+        TextView tvTitle = findViewById(R.id.textView3);
+        TextView tvLocations = findViewById(R.id.textView4);
+        tvTitle.setTextColor(themeTextColor);
+        tvLocations.setTextColor(themeTextColor);
+
+        // Initialize dynamic city list UI
         locationsContainer = findViewById(R.id.locationsContainer);
         emptyLocationsText = findViewById(R.id.textEmptyLocations);
-        Button buttonNew = findViewById(R.id.buttonAddLocation);
+        emptyLocationsText.setTextColor(themeTextColor);
 
-        // Added logout button
+        Button buttonNew = findViewById(R.id.buttonAddLocation);
         Button logoutBtn = findViewById(R.id.buttonLogout);
+
+        // Apply accent color to static buttons
+        buttonNew.setBackgroundColor(themeAccentColor);
+        logoutBtn.setBackgroundColor(themeAccentColor);
 
         buttonNew.setOnClickListener(v -> showAddLocationDialog());
 
-        // LoginAuth portion
+        // Show username in title bar
         username = getIntent().getStringExtra("username");
         if (username != null) {
-            setTitle("Team 301 - " + username);
+            setTitle("Team 418 - " + username);
         }
 
         loadCitiesForUser();
         renderCities();
 
-        // Logout button logic
+        // Logout: clear back stack and return to login screen
         logoutBtn.setOnClickListener(v -> {
             Intent intent = new Intent(this, LogInAuthActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
             startActivity(intent);
             finish();
         });
-
     }
 
     private void showAddLocationDialog() {
@@ -362,10 +381,11 @@ public class MainActivity extends AppCompatActivity {
             );
             cityLabel.setLayoutParams(labelParams);
             cityLabel.setText(city);
+            cityLabel.setTextColor(themeTextColor);
 
             Button detailsButton = new Button(this);
             detailsButton.setText("Show Details");
-            detailsButton.setBackgroundTintList(ColorStateList.valueOf(getThemeColor(com.google.android.material.R.attr.colorPrimary)));
+            detailsButton.setBackgroundColor(themeAccentColor);
             detailsButton.setOnClickListener(v -> {
                 Intent intent = new Intent(this, DetailsActivity.class);
                 intent.putExtra("city", city);
