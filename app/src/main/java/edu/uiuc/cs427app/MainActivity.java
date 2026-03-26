@@ -40,36 +40,46 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // Initializing the UI components
-        // The list of locations should be customized per user (change the implementation so that
-        // buttons are added to layout programmatically
+        // Get theme colors passed from LogInAuthActivity
+        int bgColor = getIntent().getIntExtra("bgColor", 0xFFFFFFFF);
+        int textColor = getIntent().getIntExtra("textColor", 0xFF000000);
+        int accentColor = getIntent().getIntExtra("accentColor", 0xFF6200EE);
+
+        // Apply background color to the main layout
+        View mainLayout = findViewById(R.id.mainLayout);
+        mainLayout.setBackgroundColor(bgColor);
+
+        // Apply accent color to all buttons
         Button buttonChampaign = findViewById(R.id.buttonChampaign);
         Button buttonChicago = findViewById(R.id.buttonChicago);
         Button buttonLA = findViewById(R.id.buttonLA);
         Button buttonNew = findViewById(R.id.buttonAddLocation);
-
-        // Added logout button
         Button logoutBtn = findViewById(R.id.buttonLogout);
+
+        buttonChampaign.setBackgroundColor(accentColor);
+        buttonChicago.setBackgroundColor(accentColor);
+        buttonLA.setBackgroundColor(accentColor);
+        buttonNew.setBackgroundColor(accentColor);
+        logoutBtn.setBackgroundColor(accentColor);
 
         buttonChampaign.setOnClickListener(this);
         buttonChicago.setOnClickListener(this);
         buttonLA.setOnClickListener(this);
         buttonNew.setOnClickListener(this);
 
-        // LoginAuth portion
+        // Show username in title bar
         String username = getIntent().getStringExtra("username");
         if (username != null) {
-            setTitle("Team 301 - " + username);
+            setTitle("Team 418 - " + username);
         }
 
-        // Logout button logic
+        // Logout: clear back stack and return to login screen
         logoutBtn.setOnClickListener(v -> {
             Intent intent = new Intent(this, LogInAuthActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
             startActivity(intent);
             finish();
         });
-
     }
 
     /**

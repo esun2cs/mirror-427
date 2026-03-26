@@ -39,10 +39,13 @@
         android:layout_marginBottom="16dp"/>
 
     <!-- Layout selector (optional but required by spec) -->
-    <Spinner
-        android:id="@+id/spinnerLayout"
+    <!-- Theme description input for LLM-driven UI customization -->
+    <EditText
+        android:id="@+id/editThemeDescription"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:hint="Describe your theme (e.g. 'summer beach')"
+        android:inputType="text"
         android:layout_marginBottom="24dp"/>
 
     <!-- Login button -->
