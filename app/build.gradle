@@ -2,6 +2,13 @@ plugins {
     id 'com.android.application'
 }
 
+// Load API key from local.properties (gitignored, not committed to repo)
+def localProps = new Properties()
+def localPropsFile = rootProject.file('local.properties')
+if (localPropsFile.exists()) {
+    localProps.load(new FileInputStream(localPropsFile))
+}
+
 android {
     namespace "edu.uiuc.cs427app"
     compileSdk 36
@@ -14,6 +21,8 @@ android {
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField "String", "GEMINI_API_KEY", "\"${localProps.getProperty('GEMINI_API_KEY', 'MISSING_KEY')}\""
     }
 
     buildTypes {
@@ -28,6 +37,7 @@ android {
     }
     buildFeatures {
         viewBinding true
+        buildConfig true
     }
     packaging {
         resources {
@@ -47,5 +57,4 @@ dependencies {
     androidTestImplementation 'androidx.test:core:1.7.0'
     androidTestImplementation 'androidx.test.ext:junit:1.3.0'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
-    implementation 'com.google.ai.client.generativeai:generativeai:0.9.0'
 }
