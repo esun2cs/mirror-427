@@ -185,14 +185,14 @@ public class LogInAuthActivity extends AppCompatActivity {
     //saves user's theme description to SharedPreferences
     private void saveThemeDescriptionForUser(String username, String description) {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        prefs.edit().putString(username + "_description", description).apply();
+        prefs.edit().putString(username.toLowerCase() + "_description", description).apply();
     }
 
 
     //loads saved theme description for a given user
     private String loadThemeDescriptionForUser(String username) {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        return prefs.getString(username + "_description", "clean and minimal");
+        return prefs.getString(username.toLowerCase() + "_description", "clean and minimal");
     }
 
 
@@ -200,22 +200,22 @@ public class LogInAuthActivity extends AppCompatActivity {
     private void saveThemeColorsForUser(String username, ThemeHelper.Theme theme) {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         prefs.edit()
-                .putInt(username + "_bg", theme.backgroundColor)
-                .putInt(username + "_text", theme.textColor)
-                .putInt(username + "_accent", theme.accentColor)
-                .putBoolean(username + "_cached", true)
+                .putInt(username.toLowerCase() + "_bg", theme.backgroundColor)
+                .putInt(username.toLowerCase() + "_text", theme.textColor)
+                .putInt(username.toLowerCase() + "_accent", theme.accentColor)
+                .putBoolean(username.toLowerCase() + "_cached", true)
                 .apply();
     }
 
     //loads cached theme colors for a user, returns null if not cached
     private ThemeHelper.Theme loadThemeColorsForUser(String username) {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        if (!prefs.getBoolean(username + "_cached", false)) {
+        if (!prefs.getBoolean(username.toLowerCase() + "_cached", false)) {
             return null;
         }
-        int bg = prefs.getInt(username + "_bg", 0xFFFFFFFF);
-        int text = prefs.getInt(username + "_text", 0xFF000000);
-        int accent = prefs.getInt(username + "_accent", 0xFF6200EE);
+        int bg = prefs.getInt(username.toLowerCase() + "_bg", 0xFFFFFFFF);
+        int text = prefs.getInt(username.toLowerCase() + "_text", 0xFF000000);
+        int accent = prefs.getInt(username.toLowerCase() + "_accent", 0xFF6200EE);
         return new ThemeHelper.Theme(bg, text, accent);
     }
 
