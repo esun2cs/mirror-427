@@ -1,38 +1,45 @@
 package edu.uiuc.cs427app;
 
-import android.os.Bundle;
-
-//import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-//import androidx.core.graphics.Insets;
-//import androidx.core.view.ViewCompat;
-//import androidx.core.view.WindowInsetsCompat;
-
 import android.accounts.Account;
 import android.accounts.AccountManager;
 import android.content.Intent;
-//import android.os.Bundle;
-//import android.view.View;
-import android.widget.*;
+import android.os.Bundle;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Spinner;
+import android.widget.Toast;
 
+import androidx.appcompat.app.AppCompatActivity;
+
+/**
+ * Authentication screen that handles user sign-in and sign-up.
+ * This is the launcher activity — the first screen users see when
+ * opening the app. It uses the Android {@link AccountManager} to
+ * store and verify user credentials, and provides a layout-selection
+ * spinner for basic UI customization.
+ */
 public class LogInAuthActivity extends AppCompatActivity {
 
-    private EditText usernameInput, passwordInput;
+    /** Input field for the username. */
+    private EditText usernameInput;
+
+    /** Input field for the password. */
+    private EditText passwordInput;
+
+    /** System AccountManager used to store and verify user accounts. */
     private AccountManager accountManager;
+
+    /** Account type identifier registered with the Android AccountManager. */
     private static final String ACCOUNT_TYPE = "edu.uiuc.cs427app";
 
-//    @Override
-//    protected void onCreate(Bundle savedInstanceState) {
-//        super.onCreate(savedInstanceState);
-//        EdgeToEdge.enable(this);
-//        setContentView(R.layout.activity_log_in_authentication);
-//        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-//            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-//            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-//            return insets;
-//        });
-//    }
-
+    /**
+     * Initializes the login screen. Wires up the username and password
+     * input fields, login and signup buttons, and the layout-selection
+     * spinner with its adapter.
+     *
+     * @param savedInstanceState the saved instance state bundle, or null
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -63,7 +70,12 @@ public class LogInAuthActivity extends AppCompatActivity {
         spinner.setAdapter(adapter);
     }
 
-    // Existing user login
+    /**
+     * Authenticates an existing user. Retrieves all accounts of this app's
+     * type from the {@link AccountManager}, checks if the entered username
+     * and password match a stored account, and navigates to
+     * {@link MainActivity} on success. Shows a toast on failure.
+     */
     private void login() {
         String username = usernameInput.getText().toString();
         String password = passwordInput.getText().toString();
@@ -88,12 +100,18 @@ public class LogInAuthActivity extends AppCompatActivity {
         Toast.makeText(this, "Invalid credentials", Toast.LENGTH_SHORT).show();
     }
 
-    // New user registration
+    /**
+     * Registers a new user. Creates an {@link Account} with the entered
+     * username and password via {@link AccountManager#addAccountExplicitly}.
+     * On success, shows a confirmation toast and navigates to
+     * {@link MainActivity}. On failure (e.g., duplicate username), shows
+     * an error toast.
+     */
     private void signup() {
         String username = usernameInput.getText().toString().trim();
         String password = passwordInput.getText().toString().trim();
 
-        // check if username ro password are empty
+        // check if username or password are empty
         if (username.isEmpty() || password.isEmpty()) {
             Toast.makeText(this, "Username and password cannot be empty", Toast.LENGTH_SHORT).show();
             return;
@@ -110,7 +128,13 @@ public class LogInAuthActivity extends AppCompatActivity {
         }
     }
 
-    // Navigate to MainActivity
+    /**
+     * Navigates to {@link MainActivity}, passing the authenticated username
+     * as an Intent extra. Finishes this activity so the user cannot
+     * navigate back to the login screen with the back button.
+     *
+     * @param username the authenticated user's name
+     */
     private void goToMain(String username) {
         Intent intent = new Intent(this, MainActivity.class);
         intent.putExtra("username", username);
