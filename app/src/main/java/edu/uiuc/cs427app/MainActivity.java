@@ -113,6 +113,11 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * Shows an input dialog prompting the user to enter a city name.
+     * On confirmation, passes the input to {@link #attemptAddCity(String)}
+     * for validation and addition.
+     */
     private void showAddLocationDialog() {
         final EditText input = new EditText(this);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
@@ -484,21 +489,45 @@ public class MainActivity extends AppCompatActivity {
         prefs().edit().putString(citiesKey(), arr.toString()).apply();
     }
 
+    /**
+     * Immutable value object representing the outcome of a Nominatim
+     * city-validation lookup. Holds the canonical city name on success
+     * or a user-facing error message on failure.
+     */
     private static class ValidationResult {
         final boolean ok;
         final String canonicalName;
         final String message;
 
+        /**
+         * Constructs a ValidationResult.
+         *
+         * @param ok            whether the validation succeeded
+         * @param canonicalName the resolved city name (null on failure)
+         * @param message       a user-facing error message (null on success)
+         */
         private ValidationResult(boolean ok, String canonicalName, String message) {
             this.ok = ok;
             this.canonicalName = canonicalName;
             this.message = message;
         }
 
+        /**
+         * Factory for a successful validation result.
+         *
+         * @param canonicalName the resolved canonical city name
+         * @return a successful ValidationResult
+         */
         static ValidationResult ok(String canonicalName) {
             return new ValidationResult(true, canonicalName, null);
         }
 
+        /**
+         * Factory for a failed validation result.
+         *
+         * @param message a user-facing description of the failure
+         * @return a failed ValidationResult
+         */
         static ValidationResult error(String message) {
             return new ValidationResult(false, null, message);
         }
