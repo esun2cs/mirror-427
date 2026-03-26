@@ -105,7 +105,7 @@ public class LogInAuthActivity extends AppCompatActivity {
 
     //calls gemini api directly using HttpURLConnection
     //runs on a background thread to avoid blocking the UI
-    //falls ack to default theme if api call fails
+    //falls back to default theme if api call fails
     private void generateAndApplyTheme(String themeDescription, String username) {
         String apiKey = getString(R.string.gemini_api_key);
         String prompt = ThemeHelper.buildPrompt(themeDescription);
