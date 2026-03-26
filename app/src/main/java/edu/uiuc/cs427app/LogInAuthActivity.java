@@ -13,26 +13,51 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import org.json.JSONObject;
-import java.io.OutputStream;
+
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
-
-//activity for user login and signup with llm driven ui theme generation
-
+/**
+ * Authentication screen that handles user sign-in and sign-up with
+ * LLM-driven UI theme generation. This is the launcher activity — the
+ * first screen users see when opening the app. It uses the Android
+ * {@link AccountManager} to store and verify user credentials, and calls
+ * the Gemini API to generate a personalized color theme from a natural
+ * language description provided by the user.
+ */
 public class LogInAuthActivity extends AppCompatActivity {
 
+    /** Log tag for debug and error messages. */
     private static final String TAG = "LogInAuthActivity";
+
+    /** Account type identifier registered with the Android AccountManager. */
     private static final String ACCOUNT_TYPE = "edu.uiuc.cs427app";
+
+    /** SharedPreferences file name for storing per-user theme data. */
     private static final String PREFS_NAME = "user_themes";
 
-    private EditText usernameInput, passwordInput, themeInput;
+    /** Input field for the username. */
+    private EditText usernameInput;
+
+    /** Input field for the password. */
+    private EditText passwordInput;
+
+    /** Input field for the natural language theme description. */
+    private EditText themeInput;
+
+    /** System AccountManager used to store and verify user accounts. */
     private AccountManager accountManager;
 
-
-    //initializes activity and sets up ui components and click listeners
+    /**
+     * Initializes the login screen. Wires up the username, password,
+     * and theme description input fields, and sets click listeners on
+     * the login and signup buttons.
+     *
+     * @param savedInstanceState the saved instance state bundle, or null
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -51,7 +76,12 @@ public class LogInAuthActivity extends AppCompatActivity {
         signupBtn.setOnClickListener(v -> signup());
     }
 
-    // Existing user login
+    /**
+     * Authenticates an existing user. Retrieves all accounts of this app's
+     * type from the {@link AccountManager}, checks if the entered username
+     * and password match a stored account, and navigates to
+     * {@link MainActivity} on success. Shows a toast on failure.
+     */
     private void login() {
         String username = usernameInput.getText().toString().trim();
         String password = passwordInput.getText().toString().trim();
@@ -81,7 +111,13 @@ public class LogInAuthActivity extends AppCompatActivity {
         Toast.makeText(this, "Invalid credentials", Toast.LENGTH_SHORT).show();
     }
 
-    // New user registration
+    /**
+     * Registers a new user. Creates an {@link Account} with the entered
+     * username and password via {@link AccountManager#addAccountExplicitly}.
+     * On success, shows a confirmation toast and navigates to
+     * {@link MainActivity}. On failure (e.g., duplicate username), shows
+     * an error toast.
+     */
     private void signup() {
         String username = usernameInput.getText().toString().trim();
         String password = passwordInput.getText().toString().trim();
@@ -108,10 +144,16 @@ public class LogInAuthActivity extends AppCompatActivity {
         }
     }
 
-
-    //calls gemini api directly using HttpURLConnection
-    //runs on a background thread to avoid blocking the UI
-    //falls ack to default theme if api call fails
+    /**
+     * Calls the Gemini API to generate a UI color theme from the user's
+     * natural language description. Runs on a background thread to avoid
+     * blocking the UI. On success, parses the response into a
+     * {@link ThemeHelper.Theme} and navigates to {@link MainActivity}.
+     * Falls back to the default theme if the API call fails.
+     *
+     * @param themeDescription the user's natural language theme description
+     * @param username         the authenticated username
+     */
     private void generateAndApplyTheme(String themeDescription, String username) {
         String apiKey = BuildConfig.GEMINI_API_KEY;
         String prompt = ThemeHelper.buildPrompt(themeDescription);
@@ -181,22 +223,36 @@ public class LogInAuthActivity extends AppCompatActivity {
         }).start();
     }
 
-
-    //saves user's theme description to SharedPreferences
+    /**
+     * Saves the user's theme description to SharedPreferences so it can
+     * be reloaded on subsequent logins.
+     *
+     * @param username    the user whose description to save
+     * @param description the natural language theme description
+     */
     private void saveThemeDescriptionForUser(String username, String description) {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         prefs.edit().putString(username.toLowerCase() + "_description", description).apply();
     }
 
-
-    //loads saved theme description for a given user
+    /**
+     * Loads the saved theme description for a given user from SharedPreferences.
+     * Returns "clean and minimal" as the default if no description was saved.
+     *
+     * @param username the user whose description to load
+     * @return the saved theme description, or "clean and minimal" as default
+     */
     private String loadThemeDescriptionForUser(String username) {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         return prefs.getString(username.toLowerCase() + "_description", "clean and minimal");
     }
 
-
-    //saves the generated theme colors for a user to SharedPreferences
+    /**
+     * Saves the generated theme color values for a user to SharedPreferences.
+     *
+     * @param username the user whose theme to save
+     * @param theme    the generated {@link ThemeHelper.Theme} containing color values
+     */
     private void saveThemeColorsForUser(String username, ThemeHelper.Theme theme) {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         prefs.edit()
@@ -207,7 +263,14 @@ public class LogInAuthActivity extends AppCompatActivity {
                 .apply();
     }
 
-    //loads cached theme colors for a user, returns null if not cached
+    /**
+     * Loads cached theme colors for a user from SharedPreferences.
+     * Returns {@code null} if no cached theme exists, signalling that
+     * a fresh Gemini API call is needed.
+     *
+     * @param username the user whose cached theme to load
+     * @return the cached {@link ThemeHelper.Theme}, or null if not cached
+     */
     private ThemeHelper.Theme loadThemeColorsForUser(String username) {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         if (!prefs.getBoolean(username.toLowerCase() + "_cached", false)) {
@@ -219,8 +282,14 @@ public class LogInAuthActivity extends AppCompatActivity {
         return new ThemeHelper.Theme(bg, text, accent);
     }
 
-
-    //navigates to MainActivity with username and theme colors
+    /**
+     * Navigates to {@link MainActivity}, passing the authenticated username
+     * and theme colors as Intent extras. Finishes this activity so the user
+     * cannot navigate back to the login screen with the back button.
+     *
+     * @param username the authenticated user's name
+     * @param theme    the generated {@link ThemeHelper.Theme} to apply
+     */
     private void goToMain(String username, ThemeHelper.Theme theme) {
         Intent intent = new Intent(this, MainActivity.class);
         intent.putExtra("username", username);
