@@ -170,7 +170,7 @@ public class MainActivity extends AppCompatActivity {
     private void validateCityWithNominatim(String city) {
         AlertDialog progress = new AlertDialog.Builder(this)
                 .setTitle("Checking location")
-                .setMessage("Validating “" + city + "”…")
+                .setMessage("Validating '" + city + "'...")
                 .setCancelable(false)
                 .create();
         progress.show();
@@ -180,7 +180,7 @@ public class MainActivity extends AppCompatActivity {
             try {
                 result = nominatimLookup(city);
             } catch (Exception e) {
-                result = ValidationResult.error("Couldn’t validate right now. Check your connection and try again.");
+                result = ValidationResult.error("Couldn't validate right now. Check your connection and try again.");
             }
 
             ValidationResult finalResult = result;
@@ -200,7 +200,7 @@ public class MainActivity extends AppCompatActivity {
                 cities.add(finalResult.canonicalName != null ? finalResult.canonicalName : city);
                 saveCitiesForUser();
                 renderCities();
-                Toast.makeText(this, "Added “" + (finalResult.canonicalName != null ? finalResult.canonicalName : city) + "”.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Added '" + (finalResult.canonicalName != null ? finalResult.canonicalName : city) + "'.", Toast.LENGTH_SHORT).show();
             });
         }).start();
     }
@@ -234,7 +234,7 @@ public class MainActivity extends AppCompatActivity {
 
         JSONArray arr = new JSONArray(body);
         if (arr.length() == 0) {
-            return ValidationResult.error("No matching location found for “" + city + "”.");
+            return ValidationResult.error("No matching location found for '" + city + "'.");
         }
 
         JSONObject first = arr.getJSONObject(0);
@@ -264,7 +264,7 @@ public class MainActivity extends AppCompatActivity {
 
         // Guard against fuzzy false positives (e.g., input "Fake City" returning unrelated "Fake").
         if (!isStrongNameMatch(city, canonical)) {
-            return ValidationResult.error("No matching location found for “" + city + "”.");
+            return ValidationResult.error("No matching location found for '" + city + "'.");
         }
 
         return ValidationResult.ok(canonical);
@@ -422,7 +422,7 @@ public class MainActivity extends AppCompatActivity {
     private void confirmRemoveCity(int index, String city) {
         new AlertDialog.Builder(this)
                 .setTitle("Remove city?")
-                .setMessage("Remove “" + city + "” from your locations?")
+                .setMessage("Remove '" + city + "' from your locations?")
                 .setPositiveButton("Yes, remove", (dialog, which) -> removeCityAt(index))
                 .setNegativeButton("No, keep it", (dialog, which) -> dialog.dismiss())
                 .show();
