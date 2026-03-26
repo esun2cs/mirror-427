@@ -107,7 +107,7 @@ public class LogInAuthActivity extends AppCompatActivity {
     //runs on a background thread to avoid blocking the UI
     //falls ack to default theme if api call fails
     private void generateAndApplyTheme(String themeDescription, String username) {
-        String apiKey = getString(R.string.gemini_api_key);
+        String apiKey = BuildConfig.GEMINI_API_KEY;
         String prompt = ThemeHelper.buildPrompt(themeDescription);
 
         Toast.makeText(this, "Generating your theme...", Toast.LENGTH_SHORT).show();
