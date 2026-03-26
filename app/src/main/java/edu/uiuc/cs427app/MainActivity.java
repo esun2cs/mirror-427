@@ -12,6 +12,7 @@ import androidx.navigation.ui.AppBarConfiguration;
 import edu.uiuc.cs427app.databinding.ActivityMainBinding;
 
 import android.widget.Button;
+import android.widget.TextView;
 
 /**
  * Main screen of the app, displayed after successful authentication.
@@ -61,6 +62,19 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         buttonLA.setBackgroundColor(accentColor);
         buttonNew.setBackgroundColor(accentColor);
         logoutBtn.setBackgroundColor(accentColor);
+
+        // Apply text color to all TextViews
+        TextView tvTitle = findViewById(R.id.textView3);
+        TextView tvLocations = findViewById(R.id.textView4);
+        TextView tvChampaign = findViewById(R.id.textView10);
+        TextView tvChicago = findViewById(R.id.textView12);
+        TextView tvLA = findViewById(R.id.textView13);
+
+        tvTitle.setTextColor(textColor);
+        tvLocations.setTextColor(textColor);
+        tvChampaign.setTextColor(textColor);
+        tvChicago.setTextColor(textColor);
+        tvLA.setTextColor(textColor);
 
         buttonChampaign.setOnClickListener(this);
         buttonChicago.setOnClickListener(this);

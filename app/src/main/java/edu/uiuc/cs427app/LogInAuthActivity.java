@@ -96,8 +96,14 @@ public class LogInAuthActivity extends AppCompatActivity {
             if (acc.name.equals(username)) {
                 String storedPassword = accountManager.getPassword(acc);
                 if (storedPassword != null && storedPassword.equals(password)) {
-                    String savedTheme = loadThemeDescriptionForUser(username);
-                    generateAndApplyTheme(savedTheme, username);
+                    // Try cached colors first to avoid redundant API calls
+                    ThemeHelper.Theme cached = loadThemeColorsForUser(username);
+                    if (cached != null) {
+                        goToMain(username, cached);
+                    } else {
+                        String savedTheme = loadThemeDescriptionForUser(username);
+                        generateAndApplyTheme(savedTheme, username);
+                    }
                     return;
                 }
             }
@@ -149,7 +155,7 @@ public class LogInAuthActivity extends AppCompatActivity {
      * @param username         the authenticated username
      */
     private void generateAndApplyTheme(String themeDescription, String username) {
-        String apiKey = getString(R.string.gemini_api_key);
+        String apiKey = BuildConfig.GEMINI_API_KEY;
         String prompt = ThemeHelper.buildPrompt(themeDescription);
 
         Toast.makeText(this, "Generating your theme...", Toast.LENGTH_SHORT).show();
@@ -160,6 +166,8 @@ public class LogInAuthActivity extends AppCompatActivity {
                 String urlStr = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + apiKey;
                 URL url = new URL(urlStr);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setConnectTimeout(15000);
+                conn.setReadTimeout(15000);
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Content-Type", "application/json");
                 conn.setDoOutput(true);
@@ -174,15 +182,22 @@ public class LogInAuthActivity extends AppCompatActivity {
                 os.write(requestBody.getBytes("UTF-8"));
                 os.close();
 
-                // Read the response
+                // Read the response (or error stream on failure)
+                int responseCode = conn.getResponseCode();
                 BufferedReader br = new BufferedReader(
-                        new InputStreamReader(conn.getInputStream(), "UTF-8"));
+                        new InputStreamReader(
+                                responseCode >= 400 ? conn.getErrorStream() : conn.getInputStream(),
+                                "UTF-8"));
                 StringBuilder response = new StringBuilder();
                 String line;
                 while ((line = br.readLine()) != null) {
                     response.append(line);
                 }
                 br.close();
+
+                if (responseCode >= 400) {
+                    throw new RuntimeException("API returned HTTP " + responseCode + ": " + response);
+                }
 
                 // Parse the response JSON to get the text
                 JSONObject json = new JSONObject(response.toString());
@@ -217,7 +232,7 @@ public class LogInAuthActivity extends AppCompatActivity {
      */
     private void saveThemeDescriptionForUser(String username, String description) {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        prefs.edit().putString(username + "_description", description).apply();
+        prefs.edit().putString(username.toLowerCase() + "_description", description).apply();
     }
 
     /**
@@ -229,7 +244,7 @@ public class LogInAuthActivity extends AppCompatActivity {
      */
     private String loadThemeDescriptionForUser(String username) {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        return prefs.getString(username + "_description", "clean and minimal");
+        return prefs.getString(username.toLowerCase() + "_description", "clean and minimal");
     }
 
     /**
@@ -241,10 +256,30 @@ public class LogInAuthActivity extends AppCompatActivity {
     private void saveThemeColorsForUser(String username, ThemeHelper.Theme theme) {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         prefs.edit()
-                .putInt(username + "_bg", theme.backgroundColor)
-                .putInt(username + "_text", theme.textColor)
-                .putInt(username + "_accent", theme.accentColor)
+                .putInt(username.toLowerCase() + "_bg", theme.backgroundColor)
+                .putInt(username.toLowerCase() + "_text", theme.textColor)
+                .putInt(username.toLowerCase() + "_accent", theme.accentColor)
+                .putBoolean(username.toLowerCase() + "_cached", true)
                 .apply();
+    }
+
+    /**
+     * Loads cached theme colors for a user from SharedPreferences.
+     * Returns {@code null} if no cached theme exists, signalling that
+     * a fresh Gemini API call is needed.
+     *
+     * @param username the user whose cached theme to load
+     * @return the cached {@link ThemeHelper.Theme}, or null if not cached
+     */
+    private ThemeHelper.Theme loadThemeColorsForUser(String username) {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        if (!prefs.getBoolean(username.toLowerCase() + "_cached", false)) {
+            return null;
+        }
+        int bg = prefs.getInt(username.toLowerCase() + "_bg", 0xFFFFFFFF);
+        int text = prefs.getInt(username.toLowerCase() + "_text", 0xFF000000);
+        int accent = prefs.getInt(username.toLowerCase() + "_accent", 0xFF6200EE);
+        return new ThemeHelper.Theme(bg, text, accent);
     }
 
     /**
