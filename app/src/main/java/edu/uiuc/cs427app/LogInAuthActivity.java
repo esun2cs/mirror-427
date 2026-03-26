@@ -66,8 +66,14 @@ public class LogInAuthActivity extends AppCompatActivity {
             if (acc.name.equals(username)) {
                 String storedPassword = accountManager.getPassword(acc);
                 if (storedPassword != null && storedPassword.equals(password)) {
-                    String savedTheme = loadThemeDescriptionForUser(username);
-                    generateAndApplyTheme(savedTheme, username);
+                    // Try cached colors first to avoid redundant API calls
+                    ThemeHelper.Theme cached = loadThemeColorsForUser(username);
+                    if (cached != null) {
+                        goToMain(username, cached);
+                    } else {
+                        String savedTheme = loadThemeDescriptionForUser(username);
+                        generateAndApplyTheme(savedTheme, username);
+                    }
                     return;
                 }
             }
@@ -188,7 +194,20 @@ public class LogInAuthActivity extends AppCompatActivity {
                 .putInt(username + "_bg", theme.backgroundColor)
                 .putInt(username + "_text", theme.textColor)
                 .putInt(username + "_accent", theme.accentColor)
+                .putBoolean(username + "_cached", true)
                 .apply();
+    }
+
+    //loads cached theme colors for a user, returns null if not cached
+    private ThemeHelper.Theme loadThemeColorsForUser(String username) {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        if (!prefs.getBoolean(username + "_cached", false)) {
+            return null;
+        }
+        int bg = prefs.getInt(username + "_bg", 0xFFFFFFFF);
+        int text = prefs.getInt(username + "_text", 0xFF000000);
+        int accent = prefs.getInt(username + "_accent", 0xFF6200EE);
+        return new ThemeHelper.Theme(bg, text, accent);
     }
 
 
