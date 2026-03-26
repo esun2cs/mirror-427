@@ -13,11 +13,28 @@ import edu.uiuc.cs427app.databinding.ActivityMainBinding;
 
 import android.widget.Button;
 
+/**
+ * Main screen of the app, displayed after successful authentication.
+ * Shows a list of hardcoded city locations (Champaign, Chicago, Los Angeles)
+ * with buttons to view details for each city, an "Add a location" button
+ * (not yet implemented), and a logout button. The title bar displays the
+ * authenticated username.
+ */
 public class MainActivity extends AppCompatActivity implements View.OnClickListener {
 
+    /** Navigation configuration (currently unused, reserved for future navigation). */
     private AppBarConfiguration appBarConfiguration;
+
+    /** View binding for the main activity layout (currently unused). */
     private ActivityMainBinding binding;
 
+    /**
+     * Initializes the main screen. Sets up click listeners for city buttons,
+     * the add-location button, and the logout button. Retrieves the username
+     * from the launching Intent and displays it in the title bar.
+     *
+     * @param savedInstanceState the saved instance state bundle, or null
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -65,6 +82,14 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         });
     }
 
+    /**
+     * Handles click events for the city detail buttons and the add-location
+     * button. For city buttons, launches {@link DetailsActivity} with the
+     * corresponding city name as an Intent extra. The add-location button
+     * is a placeholder for future implementation.
+     *
+     * @param view the view that was clicked
+     */
     @Override
     public void onClick(View view) {
         Intent intent;
