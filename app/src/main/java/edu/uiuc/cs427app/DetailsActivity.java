@@ -9,12 +9,11 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 /**
- * onCreate method for this Activity. Sets the UI of the activity.
  * Displays detailed weather information for a selected city.
  * Receives the city name through an Intent extra ({@code "city"}) from
  * {@link MainActivity} and populates the welcome message and weather
- * information TextViews. 
- * Show Map button is wired to launch {@link MapActivity} with the selected city.
+ * information TextViews. The Show Map button launches {@link MapActivity}
+ * to display the city on an interactive map.
  */
 public class DetailsActivity extends AppCompatActivity implements View.OnClickListener{
 
@@ -50,11 +49,10 @@ public class DetailsActivity extends AppCompatActivity implements View.OnClickLi
     }
 
     /**
-     * onClick listener for the "Show Map" button.
-     * Currently, this method does not do anything, but it can be extended in the future
-     * to show the map view for the selected city.
+     * Handles click events for the "Show Map" button. Launches
+     * {@link MapActivity} with the selected city name as an Intent extra.
      *
-     * @param view the view object that was clicked
+     * @param view the view that was clicked
      */
     @Override
     public void onClick(View view) {
