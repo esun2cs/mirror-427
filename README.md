@@ -128,7 +128,7 @@ We all took ownership of some feature (most of us for Iteration 3, and some of u
 
 | NetID | Progress from last week | Tasks for next week |
 |-------|-------------------------|---------------------|
-|delin2||Work on 4th credit hour tasks| Continue 4th Credit Hour tasks|
+|delin2|Work on 4th credit hour tasks|Continue 4th Credit Hour tasks|
 |malekar2|Iteration 3 feature dev work|Work on Iteration 4 / 4th Credit Hour|
 |enyasun2|Iteration 3 feature dev work|Work on Iteration 4 / 4th Credit Hour|
 |ashwini9|Iteration 3 feature dev work|Work on Iteration 4 / 4th Credit Hour|
