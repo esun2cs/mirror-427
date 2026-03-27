@@ -15,7 +15,7 @@ import androidx.appcompat.app.AppCompatActivity;
  * information TextViews. The Show Map button launches {@link MapActivity}
  * to display the city on an interactive map.
  */
-public class DetailsActivity extends AppCompatActivity implements View.OnClickListener{
+public class DetailsActivity extends AppCompatActivity implements View.OnClickListener {
 
     /**
      * Initializes the details screen. Extracts the city name from the
@@ -46,6 +46,8 @@ public class DetailsActivity extends AppCompatActivity implements View.OnClickLi
         Button buttonMap = findViewById(R.id.mapButton);
         buttonMap.setOnClickListener(this);
 
+        Button buttonWeather = findViewById(R.id.buttonWeather);
+        buttonWeather.setOnClickListener(this);
     }
 
     /**
@@ -56,9 +58,14 @@ public class DetailsActivity extends AppCompatActivity implements View.OnClickLi
      */
     @Override
     public void onClick(View view) {
-        if (view.getId() == R.id.mapButton) {
-            String cityName = getIntent().getStringExtra("city");
+        int id = view.getId();
+
+        if (id == R.id.mapButton) {
             Intent intent = new Intent(DetailsActivity.this, MapActivity.class);
+            intent.putExtra("city", cityName);
+            startActivity(intent);
+        } else if (id == R.id.buttonWeather) {
+            Intent intent = new Intent(DetailsActivity.this, WeatherActivity.class);
             intent.putExtra("city", cityName);
             startActivity(intent);
         }
