@@ -4,21 +4,19 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.InputType;
-import android.util.TypedValue;
-import android.widget.Toast;
-
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
-
 import android.view.View;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
-import android.widget.Button;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.navigation.ui.AppBarConfiguration;
+
+import edu.uiuc.cs427app.databinding.ActivityMainBinding;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -38,64 +36,42 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Main screen of the app, displayed after successful authentication.
- * Shows a dynamic, per-user list of city locations with buttons to view
- * weather details or remove each city. Cities are validated against the
- * Nominatim geocoding API before being added. The title bar displays the
- * authenticated username, and LLM-generated theme colors are applied to
- * all UI elements.
+ * Main screen after authentication: per-user city list with add/remove, Nominatim validation,
+ * persistence, and theme colors passed from {@link LogInAuthActivity}.
  */
 public class MainActivity extends AppCompatActivity {
 
+    private AppBarConfiguration appBarConfiguration;
+    private ActivityMainBinding binding;
     private LinearLayout locationsContainer;
     private TextView emptyLocationsText;
     private String username;
-    private int themeAccentColor;
-    private int themeTextColor;
+
+    /** Theme colors from login (defaults match {@link ThemeHelper} fallback). */
+    private int bgColor = 0xFFFFFFFF;
+    private int textColor = 0xFF000000;
+    private int accentColor = 0xFF6200EE;
+
     private final ArrayList<String> cities = new ArrayList<>();
 
-    /**
-     * Initializes the main screen. Sets up click listeners for city buttons,
-     * the add-location button, and the logout button. Retrieves the username
-     * from the launching Intent and displays it in the title bar.
-     *
-     * @param savedInstanceState the saved instance state bundle, or null
-     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // Get theme colors passed from LogInAuthActivity
-        themeAccentColor = getIntent().getIntExtra("accentColor", 0xFF6200EE);
-        themeTextColor = getIntent().getIntExtra("textColor", 0xFF000000);
-        int bgColor = getIntent().getIntExtra("bgColor", 0xFFFFFFFF);
+        bgColor = getIntent().getIntExtra("bgColor", bgColor);
+        textColor = getIntent().getIntExtra("textColor", textColor);
+        accentColor = getIntent().getIntExtra("accentColor", accentColor);
 
-        // Apply background color to the main layout
-        View mainLayout = findViewById(R.id.mainLayout);
-        mainLayout.setBackgroundColor(bgColor);
-
-        // Apply text color to static TextViews
-        TextView tvTitle = findViewById(R.id.textView3);
-        TextView tvLocations = findViewById(R.id.textView4);
-        tvTitle.setTextColor(themeTextColor);
-        tvLocations.setTextColor(themeTextColor);
-
-        // Initialize dynamic city list UI
         locationsContainer = findViewById(R.id.locationsContainer);
         emptyLocationsText = findViewById(R.id.textEmptyLocations);
-        emptyLocationsText.setTextColor(themeTextColor);
-
         Button buttonNew = findViewById(R.id.buttonAddLocation);
         Button logoutBtn = findViewById(R.id.buttonLogout);
 
-        // Apply accent color to static buttons
-        buttonNew.setBackgroundColor(themeAccentColor);
-        logoutBtn.setBackgroundColor(themeAccentColor);
+        applyThemeToStaticViews();
 
         buttonNew.setOnClickListener(v -> showAddLocationDialog());
 
-        // Show username in title bar
         username = getIntent().getStringExtra("username");
         if (username != null) {
             setTitle("Team 418 - " + username);
@@ -104,7 +80,6 @@ public class MainActivity extends AppCompatActivity {
         loadCitiesForUser();
         renderCities();
 
-        // Logout: clear back stack and return to login screen
         logoutBtn.setOnClickListener(v -> {
             Intent intent = new Intent(this, LogInAuthActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -114,10 +89,26 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * Shows an input dialog prompting the user to enter a city name.
-     * On confirmation, passes the input to {@link #attemptAddCity(String)}
-     * for validation and addition.
+     * Applies background and text/accent colors from the login theme to views declared in the layout.
      */
+    private void applyThemeToStaticViews() {
+        View mainLayout = findViewById(R.id.mainLayout);
+        mainLayout.setBackgroundColor(bgColor);
+
+        TextView tvTitle = findViewById(R.id.textView3);
+        TextView tvLocations = findViewById(R.id.textView4);
+        tvTitle.setTextColor(textColor);
+        tvLocations.setTextColor(textColor);
+        if (emptyLocationsText != null) {
+            emptyLocationsText.setTextColor(textColor);
+        }
+
+        Button addBtn = findViewById(R.id.buttonAddLocation);
+        Button logoutBtn = findViewById(R.id.buttonLogout);
+        addBtn.setBackgroundColor(accentColor);
+        logoutBtn.setBackgroundColor(accentColor);
+    }
+
     private void showAddLocationDialog() {
         final EditText input = new EditText(this);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
@@ -184,7 +175,7 @@ public class MainActivity extends AppCompatActivity {
     private void validateCityWithNominatim(String city) {
         AlertDialog progress = new AlertDialog.Builder(this)
                 .setTitle("Checking location")
-                .setMessage("Validating '" + city + "'...")
+                .setMessage("Validating “" + city + "”…")
                 .setCancelable(false)
                 .create();
         progress.show();
@@ -194,7 +185,7 @@ public class MainActivity extends AppCompatActivity {
             try {
                 result = nominatimLookup(city);
             } catch (Exception e) {
-                result = ValidationResult.error("Couldn't validate right now. Check your connection and try again.");
+                result = ValidationResult.error("Couldn’t validate right now. Check your connection and try again.");
             }
 
             ValidationResult finalResult = result;
@@ -214,7 +205,7 @@ public class MainActivity extends AppCompatActivity {
                 cities.add(finalResult.canonicalName != null ? finalResult.canonicalName : city);
                 saveCitiesForUser();
                 renderCities();
-                Toast.makeText(this, "Added '" + (finalResult.canonicalName != null ? finalResult.canonicalName : city) + "'.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Added “" + (finalResult.canonicalName != null ? finalResult.canonicalName : city) + "”.", Toast.LENGTH_SHORT).show();
             });
         }).start();
     }
@@ -248,13 +239,12 @@ public class MainActivity extends AppCompatActivity {
 
         JSONArray arr = new JSONArray(body);
         if (arr.length() == 0) {
-            return ValidationResult.error("No matching location found for '" + city + "'.");
+            return ValidationResult.error("No matching location found for “" + city + "”.");
         }
 
         JSONObject first = arr.getJSONObject(0);
         String canonical = null;
 
-        // Prefer English name from namedetails if present.
         JSONObject nameDetails = first.optJSONObject("namedetails");
         if (nameDetails != null) {
             String en = nameDetails.optString("name:en", "").trim();
@@ -265,7 +255,6 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
-        // Fall back to display_name (should be English due to accept-language=en).
         if (canonical == null) {
             String displayName = first.optString("display_name", "").trim();
             if (!displayName.isEmpty()) {
@@ -273,12 +262,10 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
-        // Last resort: keep exactly what the user typed.
         if (canonical == null || canonical.isEmpty()) canonical = city.trim();
 
-        // Guard against fuzzy false positives (e.g., input "Fake City" returning unrelated "Fake").
         if (!isStrongNameMatch(city, canonical)) {
-            return ValidationResult.error("No matching location found for '" + city + "'.");
+            return ValidationResult.error("No matching location found for “" + city + "”.");
         }
 
         return ValidationResult.ok(canonical);
@@ -362,7 +349,7 @@ public class MainActivity extends AppCompatActivity {
 
     /**
      * Rebuilds the location rows based on the in-memory city list.
-     * Each row includes Show Details and Remove City actions.
+     * Each row includes Show Details and Remove City actions, themed with accent/text colors.
      */
     private void renderCities() {
         if (locationsContainer == null) return;
@@ -395,11 +382,11 @@ public class MainActivity extends AppCompatActivity {
             );
             cityLabel.setLayoutParams(labelParams);
             cityLabel.setText(city);
-            cityLabel.setTextColor(themeTextColor);
+            cityLabel.setTextColor(textColor);
 
             Button detailsButton = new Button(this);
             detailsButton.setText("Show Details");
-            detailsButton.setBackgroundColor(themeAccentColor);
+            detailsButton.setBackgroundColor(accentColor);
             detailsButton.setOnClickListener(v -> {
                 Intent intent = new Intent(this, DetailsActivity.class);
                 intent.putExtra("city", city);
@@ -408,6 +395,7 @@ public class MainActivity extends AppCompatActivity {
 
             Button deleteButton = new Button(this);
             deleteButton.setText("Remove City");
+            deleteButton.setBackgroundColor(accentColor);
             deleteButton.setOnClickListener(v -> confirmRemoveCity(idx, city));
 
             row.addView(cityLabel);
@@ -419,24 +407,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * Resolves a color attribute from the active theme, with a purple fallback.
-     */
-    private int getThemeColor(int attrResId) {
-        TypedValue tv = new TypedValue();
-        boolean found = getTheme().resolveAttribute(attrResId, tv, true);
-        if (!found) {
-            return ContextCompat.getColor(this, R.color.purple_500);
-        }
-        return tv.data;
-    }
-
-    /**
      * Asks the user to confirm deletion before removing a city.
      */
     private void confirmRemoveCity(int index, String city) {
         new AlertDialog.Builder(this)
                 .setTitle("Remove city?")
-                .setMessage("Remove '" + city + "' from your locations?")
+                .setMessage("Remove “" + city + "” from your locations?")
                 .setPositiveButton("Yes, remove", (dialog, which) -> removeCityAt(index))
                 .setNegativeButton("No, keep it", (dialog, which) -> dialog.dismiss())
                 .show();
@@ -469,8 +445,8 @@ public class MainActivity extends AppCompatActivity {
             JSONArray arr = new JSONArray(raw);
             for (int i = 0; i < arr.length(); i++) {
                 String c = arr.optString(i, "").trim();
-                if (!c.isEmpty()) {
-                    addCityIfMissing(c);
+                if (!c.isEmpty() && addCityIfMissing(c)) {
+                    // added
                 }
             }
         } catch (JSONException ignored) {
@@ -489,45 +465,21 @@ public class MainActivity extends AppCompatActivity {
         prefs().edit().putString(citiesKey(), arr.toString()).apply();
     }
 
-    /**
-     * Immutable value object representing the outcome of a Nominatim
-     * city-validation lookup. Holds the canonical city name on success
-     * or a user-facing error message on failure.
-     */
     private static class ValidationResult {
         final boolean ok;
         final String canonicalName;
         final String message;
 
-        /**
-         * Constructs a ValidationResult.
-         *
-         * @param ok            whether the validation succeeded
-         * @param canonicalName the resolved city name (null on failure)
-         * @param message       a user-facing error message (null on success)
-         */
         private ValidationResult(boolean ok, String canonicalName, String message) {
             this.ok = ok;
             this.canonicalName = canonicalName;
             this.message = message;
         }
 
-        /**
-         * Factory for a successful validation result.
-         *
-         * @param canonicalName the resolved canonical city name
-         * @return a successful ValidationResult
-         */
         static ValidationResult ok(String canonicalName) {
             return new ValidationResult(true, canonicalName, null);
         }
 
-        /**
-         * Factory for a failed validation result.
-         *
-         * @param message a user-facing description of the failure
-         * @return a failed ValidationResult
-         */
         static ValidationResult error(String message) {
             return new ValidationResult(false, null, message);
         }

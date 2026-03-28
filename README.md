@@ -119,19 +119,23 @@ We planned to start looking into iteration 3 and also the 4th Credit Hour assign
 **Members present:**
 List the NetID of the people who attended the meeting
 
+delin2, malekar2, enyasun2, ashwini9, emagutu2, pochunk2, weiw15, liyangw4
+
 **Meeting notes:**
 Explain the overall team progress and a summary of discussion
 
+We all took ownership of some feature (most of us for Iteration 3, and some of us for 4th Credit Hour assignment), and worked on development. We plan to meet again later this week before the Iteration 3 due date to finalize our deliverables.
+
 | NetID | Progress from last week | Tasks for next week |
 |-------|-------------------------|---------------------|
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
+|delin2|Work on 4th credit hour tasks|Continue 4th Credit Hour tasks|
+|malekar2|Iteration 3 feature dev work|Work on Iteration 4 / 4th Credit Hour|
+|enyasun2|Iteration 3 feature dev work|Work on Iteration 4 / 4th Credit Hour|
+|ashwini9|Iteration 3 feature dev work|Work on Iteration 4 / 4th Credit Hour|
+|emagutu2|Fix some Iteration 3 features and work on 4th Credit Hour|Work on Iteration 4 / 4th Credit Hour|
+|pochunk2|Iteration 3 feature dev work|Work on Iteration 4 / 4th Credit Hour|
+|weiw15|Iteration 3 feature dev work|Work on Iteration 4 / 4th Credit Hour|
+|liyangw4|Iteration 3 feature dev work|Work on Iteration 4 / 4th Credit Hour|
 
 ### Project Week 6
 

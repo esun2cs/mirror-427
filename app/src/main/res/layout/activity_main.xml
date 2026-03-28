@@ -33,7 +33,7 @@
             android:layout_height="wrap_content"
             android:paddingTop="12dp"
             android:paddingBottom="12dp"
-            android:text="No locations yet. Tap \'Add a location\' to get started."
+            android:text="No locations yet. Tap “Add a location” to get started."
             android:visibility="visible" />
 
         <ScrollView
@@ -56,14 +56,13 @@
             android:layout_marginTop="12dp"
             android:text="Add a location" />
 
-<!--        added logout button-->
         <Button
             android:id="@+id/buttonLogout"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:layout_marginBottom="12dp"
-            android:text="Logout"/>
+            android:text="Logout" />
 
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

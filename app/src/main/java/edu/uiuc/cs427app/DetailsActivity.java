@@ -1,21 +1,20 @@
 package edu.uiuc.cs427app;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 /**
+ * onCreate method for this Activity. Sets the UI of the activity.
  * Displays detailed weather information for a selected city.
  * Receives the city name through an Intent extra ({@code "city"}) from
  * {@link MainActivity} and populates the welcome message and weather
- * information TextViews. Also provides a "Show Map" button (not yet
- * implemented) intended to open a map view of the city.
+ * information TextViews. 
+ * Show Map button is wired to launch {@link MapActivity} with the selected city.
  */
 public class DetailsActivity extends AppCompatActivity implements View.OnClickListener{
 
@@ -32,7 +31,7 @@ public class DetailsActivity extends AppCompatActivity implements View.OnClickLi
         setContentView(R.layout.activity_details);
 
         // Process the Intent payload that has opened this Activity and show the information accordingly
-        String cityName = getIntent().getStringExtra("city").toString();
+        String cityName = getIntent().getStringExtra("city");
         String welcome = "Welcome to the "+cityName;
         String cityWeatherInfo = "Detailed information about the weather of "+cityName;
 
@@ -43,22 +42,28 @@ public class DetailsActivity extends AppCompatActivity implements View.OnClickLi
         welcomeMessage.setText(welcome);
         cityInfoMessage.setText(cityWeatherInfo);
         // Get the weather information from a Service that connects to a weather server and show the results
-
+        
+        // Initialize the "Show Map" button and set onClick listener
         Button buttonMap = findViewById(R.id.mapButton);
         buttonMap.setOnClickListener(this);
 
     }
 
     /**
-     * Handles click events for the "Show Map" button.
-     * Currently a placeholder — intended to launch a map Activity
-     * showing the selected city's location.
+     * onClick listener for the "Show Map" button.
+     * Currently, this method does not do anything, but it can be extended in the future
+     * to show the map view for the selected city.
      *
-     * @param view the view that was clicked
+     * @param view the view object that was clicked
      */
     @Override
     public void onClick(View view) {
-        //Implement this (create an Intent that goes to a new Activity, which shows the map)
+        if (view.getId() == R.id.mapButton) {
+            String cityName = getIntent().getStringExtra("city");
+            Intent intent = new Intent(DetailsActivity.this, MapActivity.class);
+            intent.putExtra("city", cityName);
+            startActivity(intent);
+        }
     }
 }
 
