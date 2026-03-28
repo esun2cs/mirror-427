@@ -25,9 +25,15 @@
             android:layout_height="268dp" />
 
         <Button
+            android:id="@+id/buttonWeather"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SHOW WEATHER" />
+
+        <Button
             android:id="@+id/mapButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Show Map" />
+            android:text="SHOW MAP" />
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

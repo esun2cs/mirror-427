@@ -36,6 +36,11 @@
         <activity
             android:name=".DetailsActivity"
             android:exported="true" />
+
+        <activity
+            android:name=".WeatherActivity"
+            android:exported="true" />
+
         <activity
             android:name=".MapActivity"
             android:exported="true" />
