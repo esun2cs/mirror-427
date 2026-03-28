@@ -14,9 +14,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.navigation.ui.AppBarConfiguration;
-
-import edu.uiuc.cs427app.databinding.ActivityMainBinding;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -41,8 +38,6 @@ import java.util.Set;
  */
 public class MainActivity extends AppCompatActivity {
 
-    private AppBarConfiguration appBarConfiguration;
-    private ActivityMainBinding binding;
     private LinearLayout locationsContainer;
     private TextView emptyLocationsText;
     private String username;
@@ -54,6 +49,12 @@ public class MainActivity extends AppCompatActivity {
 
     private final ArrayList<String> cities = new ArrayList<>();
 
+    /**
+     * Initializes the main screen. Reads theme colors from the launching
+     * Intent, loads the user's saved city list, and wires add/logout buttons.
+     *
+     * @param savedInstanceState the saved instance state bundle, or null
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
