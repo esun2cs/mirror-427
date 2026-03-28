@@ -109,6 +109,10 @@ public class MainActivity extends AppCompatActivity {
         logoutBtn.setBackgroundColor(accentColor);
     }
 
+    /**
+     * Shows an input dialog for the user to type a city name.
+     * On confirmation, passes input to {@link #attemptAddCity(String)}.
+     */
     private void showAddLocationDialog() {
         final EditText input = new EditText(this);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
@@ -465,21 +469,27 @@ public class MainActivity extends AppCompatActivity {
         prefs().edit().putString(citiesKey(), arr.toString()).apply();
     }
 
+    /** Simple value object holding the result of a Nominatim city lookup. */
     private static class ValidationResult {
         final boolean ok;
         final String canonicalName;
         final String message;
 
+        /** @param ok true if lookup succeeded
+         *  @param canonicalName resolved name, or null on failure
+         *  @param message error message, or null on success */
         private ValidationResult(boolean ok, String canonicalName, String message) {
             this.ok = ok;
             this.canonicalName = canonicalName;
             this.message = message;
         }
 
+        /** Creates a successful result with the given canonical name. */
         static ValidationResult ok(String canonicalName) {
             return new ValidationResult(true, canonicalName, null);
         }
 
+        /** Creates a failure result with the given user-facing message. */
         static ValidationResult error(String message) {
             return new ValidationResult(false, null, message);
         }
