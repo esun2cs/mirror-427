@@ -13,14 +13,16 @@ import androidx.appcompat.app.AppCompatActivity;
  * Receives the city name through an Intent extra ({@code "city"}) from
  * {@link MainActivity} and populates the welcome message and weather
  * information TextViews. The Show Map button launches {@link MapActivity}
- * to display the city on an interactive map.
+ * to display the city on an interactive map, and the weather button
+ * launches {@link WeatherActivity}.
  */
 public class DetailsActivity extends AppCompatActivity implements View.OnClickListener {
 
     /**
      * Initializes the details screen. Extracts the city name from the
      * incoming Intent, builds welcome and weather-info strings, and
-     * populates the corresponding TextViews. Also wires the map button.
+     * populates the corresponding TextViews. Also wires the map and
+     * weather buttons.
      *
      * @param savedInstanceState the saved instance state bundle, or null
      */
@@ -31,8 +33,8 @@ public class DetailsActivity extends AppCompatActivity implements View.OnClickLi
 
         // Process the Intent payload that has opened this Activity and show the information accordingly
         String cityName = getIntent().getStringExtra("city");
-        String welcome = "Welcome to the "+cityName;
-        String cityWeatherInfo = "Detailed information about the weather of "+cityName;
+        String welcome = "Welcome to the " + cityName;
+        String cityWeatherInfo = "Detailed information about the weather of " + cityName;
 
         // Initializing the GUI elements
         TextView welcomeMessage = findViewById(R.id.welcomeText);
@@ -41,30 +43,32 @@ public class DetailsActivity extends AppCompatActivity implements View.OnClickLi
         welcomeMessage.setText(welcome);
         cityInfoMessage.setText(cityWeatherInfo);
         // Get the weather information from a Service that connects to a weather server and show the results
-        
+
         // Initialize the "Show Map" button and set onClick listener
         Button buttonMap = findViewById(R.id.mapButton);
         buttonMap.setOnClickListener(this);
 
+        // Initialize the weather button and set onClick listener
         Button buttonWeather = findViewById(R.id.buttonWeather);
         buttonWeather.setOnClickListener(this);
     }
 
     /**
-     * Handles click events for the "Show Map" button. Launches
-     * {@link MapActivity} with the selected city name as an Intent extra.
+     * Handles click events for buttons on this page. Launches
+     * {@link MapActivity} or {@link WeatherActivity} with the selected
+     * city name as an Intent extra.
      *
      * @param view the view that was clicked
      */
     @Override
     public void onClick(View view) {
-        int id = view.getId();
+        String cityName = getIntent().getStringExtra("city");
 
-        if (id == R.id.mapButton) {
+        if (view.getId() == R.id.mapButton) {
             Intent intent = new Intent(DetailsActivity.this, MapActivity.class);
             intent.putExtra("city", cityName);
             startActivity(intent);
-        } else if (id == R.id.buttonWeather) {
+        } else if (view.getId() == R.id.buttonWeather) {
             Intent intent = new Intent(DetailsActivity.this, WeatherActivity.class);
             intent.putExtra("city", cityName);
             startActivity(intent);
