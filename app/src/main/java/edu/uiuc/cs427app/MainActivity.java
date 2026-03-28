@@ -109,6 +109,10 @@ public class MainActivity extends AppCompatActivity {
         logoutBtn.setBackgroundColor(accentColor);
     }
 
+    /**
+     * Shows an input dialog for the user to type a city name.
+     * On confirmation, passes input to {@link #attemptAddCity(String)}.
+     */
     private void showAddLocationDialog() {
         final EditText input = new EditText(this);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
@@ -175,7 +179,7 @@ public class MainActivity extends AppCompatActivity {
     private void validateCityWithNominatim(String city) {
         AlertDialog progress = new AlertDialog.Builder(this)
                 .setTitle("Checking location")
-                .setMessage("Validating “" + city + "”…")
+                .setMessage("Validating '" + city + "'...")
                 .setCancelable(false)
                 .create();
         progress.show();
@@ -185,7 +189,7 @@ public class MainActivity extends AppCompatActivity {
             try {
                 result = nominatimLookup(city);
             } catch (Exception e) {
-                result = ValidationResult.error("Couldn’t validate right now. Check your connection and try again.");
+                result = ValidationResult.error("Couldn't validate right now. Check your connection and try again.");
             }
 
             ValidationResult finalResult = result;
@@ -205,7 +209,7 @@ public class MainActivity extends AppCompatActivity {
                 cities.add(finalResult.canonicalName != null ? finalResult.canonicalName : city);
                 saveCitiesForUser();
                 renderCities();
-                Toast.makeText(this, "Added “" + (finalResult.canonicalName != null ? finalResult.canonicalName : city) + "”.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Added '" + (finalResult.canonicalName != null ? finalResult.canonicalName : city) + "'.", Toast.LENGTH_SHORT).show();
             });
         }).start();
     }
@@ -239,7 +243,7 @@ public class MainActivity extends AppCompatActivity {
 
         JSONArray arr = new JSONArray(body);
         if (arr.length() == 0) {
-            return ValidationResult.error("No matching location found for “" + city + "”.");
+            return ValidationResult.error("No matching location found for '" + city + "'.");
         }
 
         JSONObject first = arr.getJSONObject(0);
@@ -265,7 +269,7 @@ public class MainActivity extends AppCompatActivity {
         if (canonical == null || canonical.isEmpty()) canonical = city.trim();
 
         if (!isStrongNameMatch(city, canonical)) {
-            return ValidationResult.error("No matching location found for “" + city + "”.");
+            return ValidationResult.error("No matching location found for '" + city + "'.");
         }
 
         return ValidationResult.ok(canonical);
@@ -412,7 +416,7 @@ public class MainActivity extends AppCompatActivity {
     private void confirmRemoveCity(int index, String city) {
         new AlertDialog.Builder(this)
                 .setTitle("Remove city?")
-                .setMessage("Remove “" + city + "” from your locations?")
+                .setMessage("Remove '" + city + "' from your locations?")
                 .setPositiveButton("Yes, remove", (dialog, which) -> removeCityAt(index))
                 .setNegativeButton("No, keep it", (dialog, which) -> dialog.dismiss())
                 .show();
@@ -465,21 +469,27 @@ public class MainActivity extends AppCompatActivity {
         prefs().edit().putString(citiesKey(), arr.toString()).apply();
     }
 
+    /** Simple value object holding the result of a Nominatim city lookup. */
     private static class ValidationResult {
         final boolean ok;
         final String canonicalName;
         final String message;
 
+        /** @param ok true if lookup succeeded
+         *  @param canonicalName resolved name, or null on failure
+         *  @param message error message, or null on success */
         private ValidationResult(boolean ok, String canonicalName, String message) {
             this.ok = ok;
             this.canonicalName = canonicalName;
             this.message = message;
         }
 
+        /** Creates a successful result with the given canonical name. */
         static ValidationResult ok(String canonicalName) {
             return new ValidationResult(true, canonicalName, null);
         }
 
+        /** Creates a failure result with the given user-facing message. */
         static ValidationResult error(String message) {
             return new ValidationResult(false, null, message);
         }
