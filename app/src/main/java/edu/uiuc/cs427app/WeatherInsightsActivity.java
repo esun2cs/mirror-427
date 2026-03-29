@@ -36,12 +36,19 @@ public class WeatherInsightsActivity extends AppCompatActivity {
     private TextView tvAnswerLabel;
     private TextView tvAnswer;
 
+    /** Weather data received from {@link WeatherActivity} via Intent extras. */
     private String city;
     private double temperature;
     private String weatherDesc;
     private int humidity;
     private double windSpeed;
 
+    /**
+     * Extracts weather data from the launching Intent, initializes the UI,
+     * and kicks off LLM question generation.
+     *
+     * @param savedInstanceState the saved instance state bundle, or null
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -64,6 +71,10 @@ public class WeatherInsightsActivity extends AppCompatActivity {
         generateQuestions();
     }
 
+    /**
+     * Builds a plain-text summary of the current weather data for use
+     * as context in Gemini prompts.
+     */
     private String buildWeatherContext() {
         return "Today's weather in " + city + " is " + weatherDesc
                 + ", temperature " + temperature + "°C"
@@ -71,6 +82,10 @@ public class WeatherInsightsActivity extends AppCompatActivity {
                 + ", wind speed " + windSpeed + " m/s.";
     }
 
+    /**
+     * Prompts Gemini to produce two context-specific questions based on
+     * the weather data. Each question is rendered as a tappable button.
+     */
     private void generateQuestions() {
         String apiKey = BuildConfig.GEMINI_API_KEY;
         String weatherContext = buildWeatherContext();
@@ -123,6 +138,12 @@ public class WeatherInsightsActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * Sends the selected question plus weather context to Gemini and
+     * displays the response in the answer area.
+     *
+     * @param question the user-selected question string
+     */
     private void fetchAnswer(String question) {
         tvAnswerLabel.setVisibility(View.VISIBLE);
         tvAnswer.setVisibility(View.VISIBLE);
@@ -148,6 +169,14 @@ public class WeatherInsightsActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * Executes a Gemini API call on a background thread and delivers
+     * the result text via the provided callback.
+     *
+     * @param apiKey   the Gemini API key from BuildConfig
+     * @param prompt   the full prompt to send
+     * @param callback success/failure handler
+     */
     private void callGemini(String apiKey, String prompt, GeminiCallback callback) {
         new Thread(() -> {
             try {
@@ -201,6 +230,7 @@ public class WeatherInsightsActivity extends AppCompatActivity {
         }).start();
     }
 
+    /** Callback interface for asynchronous Gemini API calls. */
     private interface GeminiCallback {
         void onSuccess(String result);
         void onFailure(String error);
