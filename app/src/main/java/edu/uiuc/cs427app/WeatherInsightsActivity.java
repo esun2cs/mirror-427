@@ -1,0 +1,208 @@
+package edu.uiuc.cs427app;
+
+import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+/**
+ * Displays LLM-generated weather insights for a selected city.
+ *
+ * On launch, calls the Gemini API to generate context-relevant questions
+ * based on current weather data. Each question is shown as a button. When
+ * tapped, Gemini is prompted again with the weather data and the chosen
+ * question, and the response is displayed on screen.
+ */
+public class WeatherInsightsActivity extends AppCompatActivity {
+
+    private static final String TAG = "WeatherInsightsActivity";
+
+    private TextView tvInsightsStatus;
+    private LinearLayout questionsContainer;
+    private TextView tvAnswerLabel;
+    private TextView tvAnswer;
+
+    private String city;
+    private double temperature;
+    private String weatherDesc;
+    private int humidity;
+    private double windSpeed;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_weather_insights);
+
+        city = getIntent().getStringExtra("city");
+        temperature = getIntent().getDoubleExtra("temperature", 0);
+        weatherDesc = getIntent().getStringExtra("weatherDesc");
+        humidity = getIntent().getIntExtra("humidity", 0);
+        windSpeed = getIntent().getDoubleExtra("windSpeed", 0);
+
+        tvInsightsStatus = findViewById(R.id.tvInsightsStatus);
+        questionsContainer = findViewById(R.id.questionsContainer);
+        tvAnswerLabel = findViewById(R.id.tvAnswerLabel);
+        tvAnswer = findViewById(R.id.tvAnswer);
+
+        TextView insightsTitle = findViewById(R.id.insightsTitle);
+        insightsTitle.setText("Weather Insights for " + city);
+
+        generateQuestions();
+    }
+
+    private String buildWeatherContext() {
+        return "Today's weather in " + city + " is " + weatherDesc
+                + ", temperature " + temperature + "°C"
+                + ", humidity " + humidity + "%"
+                + ", wind speed " + windSpeed + " m/s.";
+    }
+
+    private void generateQuestions() {
+        String apiKey = BuildConfig.GEMINI_API_KEY;
+        String weatherContext = buildWeatherContext();
+
+        String prompt = weatherContext
+                + " Please generate exactly 2 context-specific questions that a user might ask"
+                + " to help them make decisions about their day based on this weather."
+                + " Respond ONLY with a JSON array of exactly 2 question strings, no extra text, no markdown."
+                + " Example: [\"What should I wear today?\", \"Is it a good day for outdoor activities?\"]";
+
+        callGemini(apiKey, prompt, new GeminiCallback() {
+            @Override
+            public void onSuccess(String result) {
+                try {
+                    String cleaned = result.trim()
+                            .replace("```json", "")
+                            .replace("```", "")
+                            .trim();
+                    JSONArray questions = new JSONArray(cleaned);
+                    runOnUiThread(() -> {
+                        tvInsightsStatus.setVisibility(View.GONE);
+                        for (int i = 0; i < questions.length(); i++) {
+                            try {
+                                String question = questions.getString(i);
+                                Button btn = new Button(WeatherInsightsActivity.this);
+                                btn.setText(question);
+                                btn.setTextSize(14);
+                                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                                        LinearLayout.LayoutParams.MATCH_PARENT,
+                                        LinearLayout.LayoutParams.WRAP_CONTENT);
+                                params.setMargins(0, 12, 0, 0);
+                                btn.setLayoutParams(params);
+                                btn.setOnClickListener(v -> fetchAnswer(question));
+                                questionsContainer.addView(btn);
+                            } catch (Exception ignored) {}
+                        }
+                    });
+                } catch (Exception e) {
+                    Log.e(TAG, "Failed to parse questions: " + e.getMessage(), e);
+                    runOnUiThread(() ->
+                            tvInsightsStatus.setText("Failed to generate questions. Please try again."));
+                }
+            }
+
+            @Override
+            public void onFailure(String error) {
+                runOnUiThread(() ->
+                        tvInsightsStatus.setText("Failed to generate questions. Please try again."));
+            }
+        });
+    }
+
+    private void fetchAnswer(String question) {
+        tvAnswerLabel.setVisibility(View.VISIBLE);
+        tvAnswer.setVisibility(View.VISIBLE);
+        tvAnswer.setText("Loading answer...");
+
+        String apiKey = BuildConfig.GEMINI_API_KEY;
+        String weatherContext = buildWeatherContext();
+
+        String prompt = weatherContext
+                + " Question: " + question
+                + " Please provide a helpful, concise answer based on the weather data.";
+
+        callGemini(apiKey, prompt, new GeminiCallback() {
+            @Override
+            public void onSuccess(String result) {
+                runOnUiThread(() -> tvAnswer.setText(result.trim()));
+            }
+
+            @Override
+            public void onFailure(String error) {
+                runOnUiThread(() -> tvAnswer.setText("Failed to get answer. Please try again."));
+            }
+        });
+    }
+
+    private void callGemini(String apiKey, String prompt, GeminiCallback callback) {
+        new Thread(() -> {
+            try {
+                String urlStr = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + apiKey;
+                URL url = new URL(urlStr);
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setConnectTimeout(15000);
+                conn.setReadTimeout(15000);
+                conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/json");
+                conn.setDoOutput(true);
+
+                String requestBody = "{\"contents\":[{\"parts\":[{\"text\":\""
+                        + prompt.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n")
+                        + "\"}]}]}";
+
+                OutputStream os = conn.getOutputStream();
+                os.write(requestBody.getBytes("UTF-8"));
+                os.close();
+
+                int responseCode = conn.getResponseCode();
+                BufferedReader br = new BufferedReader(new InputStreamReader(
+                        responseCode >= 400 ? conn.getErrorStream() : conn.getInputStream(),
+                        "UTF-8"));
+                StringBuilder response = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) {
+                    response.append(line);
+                }
+                br.close();
+
+                if (responseCode >= 400) {
+                    throw new RuntimeException("Gemini API returned HTTP " + responseCode);
+                }
+
+                JSONObject json = new JSONObject(response.toString());
+                String resultText = json
+                        .getJSONArray("candidates")
+                        .getJSONObject(0)
+                        .getJSONObject("content")
+                        .getJSONArray("parts")
+                        .getJSONObject(0)
+                        .getString("text");
+
+                callback.onSuccess(resultText);
+
+            } catch (Exception e) {
+                Log.e(TAG, "Gemini API call failed: " + e.getMessage(), e);
+                callback.onFailure(e.getMessage());
+            }
+        }).start();
+    }
+
+    private interface GeminiCallback {
+        void onSuccess(String result);
+        void onFailure(String error);
+    }
+}

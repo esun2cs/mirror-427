@@ -1,5 +1,6 @@
 package edu.uiuc.cs427app;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
@@ -38,6 +39,14 @@ public class WeatherActivity extends AppCompatActivity {
     /** HTTP client used to perform API requests. */
     private final OkHttpClient client = new OkHttpClient();
 
+    /** Weather data stored after a successful fetch, for passing to WeatherInsightsActivity. */
+    private String cityName;
+    private double fetchedTemp;
+    private String fetchedDesc;
+    private int fetchedHumidity;
+    private double fetchedWind;
+    private boolean weatherFetched = false;
+
     /**
      * Initializes the weather screen.
      *
@@ -52,7 +61,7 @@ public class WeatherActivity extends AppCompatActivity {
         setContentView(R.layout.activity_weather);
 
         // Retrieve city name from intent
-        String cityName = getIntent().getStringExtra("city");
+        cityName = getIntent().getStringExtra("city");
 
         // Initialize UI components
         TextView weatherTitle = findViewById(R.id.weatherTitle);
@@ -76,10 +85,19 @@ public class WeatherActivity extends AppCompatActivity {
         tvHumidity.setText("Humidity: loading...");
         tvWind.setText("Wind: loading...");
 
-        // Placeholder for Feature 5 (AI insights)
-        btnWeatherInsights.setOnClickListener(v ->
-                Toast.makeText(this, "Weather Insights coming next", Toast.LENGTH_SHORT).show()
-        );
+        btnWeatherInsights.setOnClickListener(v -> {
+            if (!weatherFetched) {
+                Toast.makeText(this, "Weather data is still loading, please wait.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Intent intent = new Intent(this, WeatherInsightsActivity.class);
+            intent.putExtra("city", cityName);
+            intent.putExtra("temperature", fetchedTemp);
+            intent.putExtra("weatherDesc", fetchedDesc);
+            intent.putExtra("humidity", fetchedHumidity);
+            intent.putExtra("windSpeed", fetchedWind);
+            startActivity(intent);
+        });
 
         // Fetch real-time weather data
         fetchWeather(cityName, tvTemperature, tvWeather, tvHumidity, tvWind, tvDateTime);
@@ -172,6 +190,13 @@ public class WeatherActivity extends AppCompatActivity {
                     int humidity = mainObject.getInt("humidity");
                     String weatherDescription = weatherObject.getString("description");
                     double windSpeed = windObject.getDouble("speed");
+
+                    // Store for WeatherInsightsActivity
+                    fetchedTemp = temperature;
+                    fetchedDesc = weatherDescription;
+                    fetchedHumidity = humidity;
+                    fetchedWind = windSpeed;
+                    weatherFetched = true;
 
                     // Generate current timestamp for display
                     String updatedTime = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())

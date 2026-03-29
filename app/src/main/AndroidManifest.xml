@@ -45,6 +45,10 @@
             android:name=".MapActivity"
             android:exported="true" />
 
+        <activity
+            android:name=".WeatherInsightsActivity"
+            android:exported="false" />
+
         <service
             android:name=".AuthenticatorService"
             android:exported="true">
