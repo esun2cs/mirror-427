@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.InputType;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -368,16 +369,23 @@ public class MainActivity extends AppCompatActivity {
 
         if (emptyLocationsText != null) emptyLocationsText.setVisibility(View.GONE);
 
+        int buttonGapPx = (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 8, getResources().getDisplayMetrics());
+
         for (int i = 0; i < cities.size(); i++) {
             final int idx = i;
             final String city = cities.get(i);
 
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setLayoutParams(new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
-            ));
+            );
+            if (i < cities.size() - 1) {
+                rowLp.bottomMargin = buttonGapPx;
+            }
+            row.setLayoutParams(rowLp);
 
             TextView cityLabel = new TextView(this);
             LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
@@ -401,6 +409,12 @@ public class MainActivity extends AppCompatActivity {
             Button deleteButton = new Button(this);
             deleteButton.setText("Remove City");
             deleteButton.setBackgroundColor(accentColor);
+            LinearLayout.LayoutParams deleteLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            deleteLp.setMarginStart(buttonGapPx);
+            deleteButton.setLayoutParams(deleteLp);
             deleteButton.setOnClickListener(v -> confirmRemoveCity(idx, city));
 
             row.addView(cityLabel);
