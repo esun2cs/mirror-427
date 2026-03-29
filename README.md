@@ -1,3 +1,32 @@
+## Local Setup and Run Instructions
+
+### Requirements
+- Android Studio
+- Android SDK
+- JDK 21
+- Git
+
+### Open the Project
+1. Clone or download the repository locally.
+2. Open Android Studio.
+3. Open the `cs427-team418` project folder.
+4. Wait for Gradle sync to finish.
+
+### Run the App
+1. Open `Tools > Device Manager`.
+2. Create a virtual device if needed.
+3. Start the emulator.
+4. Select the emulator at the top of Android Studio.
+5. Click the green Run button.
+
+### App Entry Point
+The app launches from `LogInAuthActivity`.
+
+### Notes
+- If Android Studio asks for SDK components, install them.
+- If no target device is found, start an emulator first.
+- Internet access may be needed for weather-related features.
+
 # Project
 
 The code for CS427 Android app.
