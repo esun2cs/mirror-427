@@ -1,3 +1,32 @@
+## Local Setup and Run Instructions
+
+### Requirements
+- Android Studio
+- Android SDK
+- JDK 21
+- Git
+
+### Open the Project
+1. Clone or download the repository locally.
+2. Open Android Studio.
+3. Open the `cs427-team418` project folder.
+4. Wait for Gradle sync to finish.
+
+### Run the App
+1. Open `Tools > Device Manager`.
+2. Create a virtual device if needed.
+3. Start the emulator.
+4. Select the emulator at the top of Android Studio.
+5. Click the green Run button.
+
+### App Entry Point
+The app launches from `LogInAuthActivity`.
+
+### Notes
+- If Android Studio asks for SDK components, install them.
+- If no target device is found, start an emulator first.
+- Internet access may be needed for weather-related features.
+
 # Project
 
 The code for CS427 Android app.
@@ -142,38 +171,47 @@ We all took ownership of some feature (most of us for Iteration 3, and some of u
 **Members present:**
 List the NetID of the people who attended the meeting
 
+delin2, malekar2, emagutu2, pochunk2
+
 **Meeting notes:**
 Explain the overall team progress and a summary of discussion
 
+We are progressing well, with 20/40 tasks resolved in the 4th Credit Hour assignment and most of Iteration 4 work done as well. We just need to add 1 main feature for Iteration 4 work to be complete.
+
 | NetID | Progress from last week | Tasks for next week |
 |-------|-------------------------|---------------------|
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
+|delin2|Work on 4th credit hour tasks|Continue 4th Credit Hour tasks|
+|malekar2|Add tool for 4th credit hour|Work on Iteration 4|
+|enyasun2|Add tool for 4th credit hour|Work on Iteration 4|
+|ashwini9|Add tool for 4th credit hour|Work on Iteration 4|
+|emagutu2|Add tool for 4th credit hour|Work on 4th Credit Hour|
+|pochunk2|Add tool for 4th credit hour|Work on Iteration 4|
+|weiw15|Add tool for 4th credit hour|Work on Iteration 4|
+|liyangw4|Add tool for 4th credit hour|Work on Iteration 4|
 
 ### Project Week 7
 
 **Members present:**
 List the NetID of the people who attended the meeting
 
+malekar2, emagutu2, pochunk2, liyangw4
+
 **Meeting notes:**
 Explain the overall team progress and a summary of discussion
 
+We delegated tasks for finishing up Iteration 4 and made a tentative plan for the final steps of the 4th Credit Hour assignment.
+
 | NetID | Progress from last week | Tasks for next week |
 |-------|-------------------------|---------------------|
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
+|delin2|Work on 4th credit hour tasks|Continue 4th Credit Hour tasks|
+|malekar2|Work on LLM feature|Start on Iteration 5|
+|enyasun2|Work on LLM feature|Start on Iteration 5|
+|ashwini9|Work on LLM feature|Start on Iteration 5|
+|emagutu2|Add tool for 4th credit hour|Work on 4th Credit Hour|
+|pochunk2|Work on map feature|Start on Iteration 5|
+|weiw15|Work on map feature|Start on Iteration 5|
+|liyangw4|Work on map feature|Start on Iteration 5|
+
 
 ### Project Week 8
 
