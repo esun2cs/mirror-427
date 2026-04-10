@@ -2,6 +2,7 @@ package edu.uiuc.cs427app;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -26,7 +27,8 @@ import okhttp3.Response;
 /**
  * Displays current weather information for a selected city.
  *
- * This activity receives a city name from {@link DetailsActivity}, fetches
+ * This activity receives a city name (e.g. from {@link MainActivity} or
+ * {@link DetailsActivity}), fetches
  * real-time weather data from the OpenWeather API, and displays key
  * information including temperature, weather condition, humidity, wind,
  * and last updated time.
@@ -59,6 +61,10 @@ public class WeatherActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_weather);
+
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         // Retrieve city name from intent
         cityName = getIntent().getStringExtra("city");
@@ -101,6 +107,19 @@ public class WeatherActivity extends AppCompatActivity {
 
         // Fetch real-time weather data
         fetchWeather(cityName, tvTemperature, tvWeather, tvHumidity, tvWind, tvDateTime);
+    }
+
+    /**
+     * Handles the action bar up (back) control: returns to the previous screen
+     * (typically {@link MainActivity}).
+     */
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     /**

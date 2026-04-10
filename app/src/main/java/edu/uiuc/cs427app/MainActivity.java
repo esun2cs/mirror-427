@@ -397,29 +397,45 @@ public class MainActivity extends AppCompatActivity {
             cityLabel.setText(city);
             cityLabel.setTextColor(textColor);
 
-            Button detailsButton = new Button(this);
-            detailsButton.setText("Show Details");
-            detailsButton.setBackgroundColor(accentColor);
-            detailsButton.setOnClickListener(v -> {
-                Intent intent = new Intent(this, DetailsActivity.class);
+            Button weatherButton = new Button(this);
+            weatherButton.setText("Weather");
+            weatherButton.setBackgroundColor(accentColor);
+            weatherButton.setOnClickListener(v -> {
+                Intent intent = new Intent(this, WeatherActivity.class);
                 intent.putExtra("city", city);
                 startActivity(intent);
             });
 
-            Button deleteButton = new Button(this);
-            deleteButton.setText("Remove City");
-            deleteButton.setBackgroundColor(accentColor);
-            LinearLayout.LayoutParams deleteLp = new LinearLayout.LayoutParams(
+            Button mapButton = new Button(this);
+            mapButton.setText("Map");
+            mapButton.setBackgroundColor(accentColor);
+            LinearLayout.LayoutParams mapLp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
             );
-            deleteLp.setMarginStart(buttonGapPx);
-            deleteButton.setLayoutParams(deleteLp);
-            deleteButton.setOnClickListener(v -> confirmRemoveCity(idx, city));
+            mapLp.setMarginStart(buttonGapPx);
+            mapButton.setLayoutParams(mapLp);
+            mapButton.setOnClickListener(v -> {
+                Intent intent = new Intent(this, MapActivity.class);
+                intent.putExtra("city", city);
+                startActivity(intent);
+            });
+
+            Button removeButton = new Button(this);
+            removeButton.setText("Remove City");
+            removeButton.setBackgroundColor(accentColor);
+            LinearLayout.LayoutParams removeLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            removeLp.setMarginStart(buttonGapPx);
+            removeButton.setLayoutParams(removeLp);
+            removeButton.setOnClickListener(v -> confirmRemoveCity(idx, city));
 
             row.addView(cityLabel);
-            row.addView(detailsButton);
-            row.addView(deleteButton);
+            row.addView(weatherButton);
+            row.addView(mapButton);
+            row.addView(removeButton);
 
             locationsContainer.addView(row);
         }

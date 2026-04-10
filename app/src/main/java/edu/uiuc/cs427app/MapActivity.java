@@ -4,6 +4,7 @@ import android.location.Address;
 import android.location.Geocoder;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
@@ -68,6 +69,10 @@ public class MapActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_map);
 
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+
         mapView = findViewById(R.id.mapView);
         retryButton = findViewById(R.id.retryMapButton);
         mapTitle = findViewById(R.id.mapTitle);
@@ -86,6 +91,19 @@ public class MapActivity extends AppCompatActivity {
         retryButton.setOnClickListener(v -> loadCityMap());
 
         loadCityMap();
+    }
+
+    /**
+     * Handles the action bar up (back) control: returns to the previous screen
+     * (typically {@link MainActivity}).
+     */
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     /**
