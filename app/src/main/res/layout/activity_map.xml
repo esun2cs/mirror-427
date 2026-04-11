@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="8dp">
+    android:padding="30dp">
 
     <TextView
         android:id="@+id/mapTitle"
@@ -12,6 +12,14 @@
         android:layout_height="wrap_content"
         android:text="City Map"
         android:textSize="20sp"
+        android:paddingBottom="8dp" />
+
+    <TextView
+        android:id="@+id/latLonText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Lat: -, Lon: -"
+        android:textSize="16sp"
         android:paddingBottom="8dp" />
 
     <org.osmdroid.views.MapView

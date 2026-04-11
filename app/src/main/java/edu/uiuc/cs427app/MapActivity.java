@@ -4,7 +4,6 @@ import android.location.Address;
 import android.location.Geocoder;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
-import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
@@ -50,6 +49,9 @@ public class MapActivity extends AppCompatActivity {
     /** Name of the city selected by the user. */
     private String cityName;
 
+    /** Latitude and Longtitude of the city selected by the user. */
+    private TextView latLonText;
+
     /**
      * Initializes the map screen, loads osmdroid configuration, extracts
      * the selected city from the launching Intent, and begins loading
@@ -69,13 +71,11 @@ public class MapActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_map);
 
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        }
-
         mapView = findViewById(R.id.mapView);
         retryButton = findViewById(R.id.retryMapButton);
         mapTitle = findViewById(R.id.mapTitle);
+        latLonText = findViewById(R.id.latLonText);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         cityName = getIntent().getStringExtra("city");
         if (cityName == null || cityName.trim().isEmpty()) {
@@ -91,19 +91,6 @@ public class MapActivity extends AppCompatActivity {
         retryButton.setOnClickListener(v -> loadCityMap());
 
         loadCityMap();
-    }
-
-    /**
-     * Handles the action bar up (back) control: returns to the previous screen
-     * (typically {@link MainActivity}).
-     */
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            finish();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     /**
@@ -197,6 +184,10 @@ public class MapActivity extends AppCompatActivity {
         mapView.getOverlays().add(marker);
         mapView.invalidate();
 
+        double lat = point.getLatitude();
+        double lon = point.getLongitude();
+        latLonText.setText("Latitude: " + lat + ", Longitude: " + lon);
+
         Toast.makeText(this, "Loaded map for " + city, Toast.LENGTH_SHORT).show();
     }
 
@@ -255,5 +246,11 @@ public class MapActivity extends AppCompatActivity {
                 .putLong("last_city_lat", Double.doubleToLongBits(point.getLatitude()))
                 .putLong("last_city_lon", Double.doubleToLongBits(point.getLongitude()))
                 .apply();
+    }
+    // back navigation button
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
     }
 }
