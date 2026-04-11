@@ -97,6 +97,7 @@ public class WeatherInsightsActivity extends AppCompatActivity {
                 + " Example: [\"What should I wear today?\", \"Is it a good day for outdoor activities?\"]";
 
         callGemini(apiKey, prompt, new GeminiCallback() {
+            /** Parses the LLM response JSON into question buttons. */
             @Override
             public void onSuccess(String result) {
                 try {
@@ -130,6 +131,7 @@ public class WeatherInsightsActivity extends AppCompatActivity {
                 }
             }
 
+            /** Shows an error message if question generation fails. */
             @Override
             public void onFailure(String error) {
                 runOnUiThread(() ->
@@ -157,11 +159,13 @@ public class WeatherInsightsActivity extends AppCompatActivity {
                 + " Please provide a helpful, concise answer based on the weather data.";
 
         callGemini(apiKey, prompt, new GeminiCallback() {
+            /** Displays the LLM answer on screen. */
             @Override
             public void onSuccess(String result) {
                 runOnUiThread(() -> tvAnswer.setText(result.trim()));
             }
 
+            /** Shows an error message if the answer request fails. */
             @Override
             public void onFailure(String error) {
                 runOnUiThread(() -> tvAnswer.setText("Failed to get answer. Please try again."));
@@ -232,7 +236,9 @@ public class WeatherInsightsActivity extends AppCompatActivity {
 
     /** Callback interface for asynchronous Gemini API calls. */
     private interface GeminiCallback {
+        /** Called when the API call succeeds with the response text. */
         void onSuccess(String result);
+        /** Called when the API call fails with an error message. */
         void onFailure(String error);
     }
 }
