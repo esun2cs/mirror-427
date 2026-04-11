@@ -49,7 +49,7 @@ public class MapActivity extends AppCompatActivity {
     /** Name of the city selected by the user. */
     private String cityName;
 
-    /** Latitude and Longtitude of the city selected by the user. */
+    /** Displays the latitude and longitude of the city selected by the user. */
     private TextView latLonText;
 
     /**
@@ -247,7 +247,9 @@ public class MapActivity extends AppCompatActivity {
                 .putLong("last_city_lon", Double.doubleToLongBits(point.getLongitude()))
                 .apply();
     }
-    // back navigation button
+    /**
+     * Handles the action bar back button press to return to the previous screen.
+     */
     @Override
     public boolean onSupportNavigateUp() {
         finish();
