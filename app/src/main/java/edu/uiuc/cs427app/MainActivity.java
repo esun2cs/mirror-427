@@ -355,7 +355,7 @@ public class MainActivity extends AppCompatActivity {
 
     /**
      * Rebuilds the location rows based on the in-memory city list.
-     * Each row includes Show Details and Remove City actions, themed with accent/text colors.
+     * Each row includes Weather, Map, and Remove City buttons, themed with accent/text colors.
      */
     private void renderCities() {
         if (locationsContainer == null) return;
