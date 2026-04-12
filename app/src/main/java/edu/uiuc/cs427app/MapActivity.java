@@ -90,7 +90,9 @@ public class MapActivity extends AppCompatActivity {
 
         cityName = getIntent().getStringExtra("city");
         if (cityName == null || cityName.trim().isEmpty()) {
-            cityName = "Champaign";
+            Toast.makeText(this, "No city was selected.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
         }
 
         mapTitle.setText("Map for " + cityName);
@@ -120,6 +122,23 @@ public class MapActivity extends AppCompatActivity {
     protected void onPause() {
         super.onPause();
         mapView.onPause();
+    }
+
+    /**
+     * Handles action bar item selections for this activity.
+     * Finishes the current screen and returns to the previous screen
+     * when the user presses the action bar back button.
+     *
+     * @param item the selected menu item in the action bar
+     * @return true if the back button press is handled here; otherwise returns the parent result
+     */
+    @Override
+    public boolean onOptionsItemSelected(android.view.MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     /**

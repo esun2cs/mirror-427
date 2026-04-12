@@ -10,6 +10,7 @@
         android:id="@+id/mapTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
         android:text="City Map"
         android:textSize="20sp"
         android:paddingBottom="8dp" />
