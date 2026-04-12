@@ -391,7 +391,7 @@ public class MainActivity extends AppCompatActivity {
             LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
                     0,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
-                    1f
+                    2f
             );
             cityLabel.setLayoutParams(labelParams);
             cityLabel.setText(city);
@@ -400,6 +400,11 @@ public class MainActivity extends AppCompatActivity {
             Button weatherButton = new Button(this);
             weatherButton.setText("Weather");
             weatherButton.setBackgroundColor(accentColor);
+            LinearLayout.LayoutParams weatherLp = new LinearLayout.LayoutParams(
+                    0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    1.3f
+            );
             weatherButton.setOnClickListener(v -> {
                 Intent intent = new Intent(this, WeatherActivity.class);
                 intent.putExtra("city", city);
@@ -408,13 +413,16 @@ public class MainActivity extends AppCompatActivity {
                 intent.putExtra("accentColor", accentColor);
                 startActivity(intent);
             });
+            weatherLp.setMarginStart(buttonGapPx);
+            weatherButton.setLayoutParams(weatherLp);
 
             Button mapButton = new Button(this);
             mapButton.setText("Map");
             mapButton.setBackgroundColor(accentColor);
             LinearLayout.LayoutParams mapLp = new LinearLayout.LayoutParams(
+                    0,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
+                    0.7f
             );
             mapButton.setOnClickListener(v -> {
                 Intent intent = new Intent(this, MapActivity.class);
@@ -432,8 +440,9 @@ public class MainActivity extends AppCompatActivity {
             removeButton.setText("Remove City");
             removeButton.setBackgroundColor(accentColor);
             LinearLayout.LayoutParams removeLp = new LinearLayout.LayoutParams(
+                    0,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
+                    1.7f
             );
             removeLp.setMarginStart(buttonGapPx);
             removeButton.setLayoutParams(removeLp);

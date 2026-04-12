@@ -25,7 +25,10 @@
             android:id="@+id/textView4"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="List of Locations" />
+            android:layout_marginBottom="8dp"
+            android:text="List of Locations"
+            android:textSize="18sp"
+            android:textStyle="bold"  />
 
         <TextView
             android:id="@+id/textEmptyLocations"
@@ -58,7 +61,7 @@
 
         <Button
             android:id="@+id/buttonLogout"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:layout_marginBottom="12dp"

@@ -26,15 +26,9 @@ import okhttp3.Response;
 
 /**
  * Displays current weather information for a selected city.
- *
- * This activity receives a city name (e.g. from {@link MainActivity} or
- * {@link DetailsActivity}), fetches
- * real-time weather data from the OpenWeather API, and displays key
- * information including temperature, weather condition, humidity, wind,
- * and last updated time.
- *
- * A "Weather Insights" button is also provided as an entry point for
- * AI-based analysis.
+ * This activity receives a city name, and then fetches real-time weather
+ * data from the OpenWeather API, and displays key information including
+ * date&time. temperature, weather condition, humidity and wind.
  */
 public class WeatherActivity extends AppCompatActivity {
 
@@ -49,6 +43,16 @@ public class WeatherActivity extends AppCompatActivity {
     private double fetchedWind;
     private boolean weatherFetched = false;
     private int bgColor, textColor, accentColor;
+
+    /** For weather information display */
+    private TextView weatherTitle;
+    private TextView tvCity;
+    private TextView tvDateTime;
+    private TextView tvTemperature;
+    private TextView tvWeather;
+    private TextView tvHumidity;
+    private TextView tvWind;
+    private Button btnWeatherInsights;
 
     /**
      * Initializes the weather screen.
@@ -76,14 +80,14 @@ public class WeatherActivity extends AppCompatActivity {
         accentColor = getIntent().getIntExtra("accentColor", 0xFF6200EE);
 
         // Initialize UI components
-        TextView weatherTitle = findViewById(R.id.weatherTitle);
-        TextView tvCity = findViewById(R.id.tvCity);
-        TextView tvDateTime = findViewById(R.id.tvDateTime);
-        TextView tvTemperature = findViewById(R.id.tvTemperature);
-        TextView tvWeather = findViewById(R.id.tvWeather);
-        TextView tvHumidity = findViewById(R.id.tvHumidity);
-        TextView tvWind = findViewById(R.id.tvWind);
-        Button btnWeatherInsights = findViewById(R.id.btnWeatherInsights);
+        weatherTitle = findViewById(R.id.weatherTitle);
+        tvCity = findViewById(R.id.tvCity);
+        tvDateTime = findViewById(R.id.tvDateTime);
+        tvTemperature = findViewById(R.id.tvTemperature);
+        tvWeather = findViewById(R.id.tvWeather);
+        tvHumidity = findViewById(R.id.tvHumidity);
+        tvWind = findViewById(R.id.tvWind);
+        btnWeatherInsights = findViewById(R.id.btnWeatherInsights);
 
         // Apply theme colors
         findViewById(R.id.weatherScrollView).setBackgroundColor(bgColor);
@@ -100,7 +104,7 @@ public class WeatherActivity extends AppCompatActivity {
         String now = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
                 .format(new Date());
 
-        weatherTitle.setText("Weather for " + cityName);
+        weatherTitle.setText("Weather Information");
         tvCity.setText("City: " + cityName);
         tvDateTime.setText("Date/Time: " + now);
         tvTemperature.setText("Temperature: loading...");
@@ -126,7 +130,7 @@ public class WeatherActivity extends AppCompatActivity {
         });
 
         // Fetch real-time weather data
-        fetchWeather(cityName, tvTemperature, tvWeather, tvHumidity, tvWind, tvDateTime);
+        fetchWeather();
     }
 
     /**
@@ -147,26 +151,12 @@ public class WeatherActivity extends AppCompatActivity {
      *
      * Builds the API request using the provided city name, sends an asynchronous
      * HTTP request, and updates the UI with the parsed results.
-     *
-     * @param cityName       the selected city name
-     * @param tvTemperature  TextView for temperature display
-     * @param tvWeather      TextView for weather condition display
-     * @param tvHumidity     TextView for humidity display
-     * @param tvWind         TextView for wind speed display
-     * @param tvDateTime     TextView for last updated time display
      */
-    private void fetchWeather(
-            String cityName,
-            TextView tvTemperature,
-            TextView tvWeather,
-            TextView tvHumidity,
-            TextView tvWind,
-            TextView tvDateTime
-    ) {
+    private void fetchWeather() {
         String apiKey = BuildConfig.OPEN_WEATHER_API_KEY;
 
         // Check if API key is available
-        if (apiKey == null || apiKey.equals("MISSING_KEY") || apiKey.isEmpty()) {
+        if (apiKey == null || apiKey.isEmpty()) {
             Toast.makeText(this, "Weather API key is missing", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -221,8 +211,7 @@ public class WeatherActivity extends AppCompatActivity {
                     JSONObject jsonObject = new JSONObject(responseBody);
 
                     JSONObject mainObject = jsonObject.getJSONObject("main");
-                    JSONArray weatherArray = jsonObject.getJSONArray("weather");
-                    JSONObject weatherObject = weatherArray.getJSONObject(0);
+                    JSONObject weatherObject = jsonObject.getJSONArray("weather").getJSONObject(0);
                     JSONObject windObject = jsonObject.getJSONObject("wind");
 
                     double temperature = mainObject.getDouble("temp");
