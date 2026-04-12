@@ -403,6 +403,9 @@ public class MainActivity extends AppCompatActivity {
             weatherButton.setOnClickListener(v -> {
                 Intent intent = new Intent(this, WeatherActivity.class);
                 intent.putExtra("city", city);
+                intent.putExtra("bgColor", bgColor);
+                intent.putExtra("textColor", textColor);
+                intent.putExtra("accentColor", accentColor);
                 startActivity(intent);
             });
 
@@ -413,13 +416,17 @@ public class MainActivity extends AppCompatActivity {
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
             );
-            mapLp.setMarginStart(buttonGapPx);
-            mapButton.setLayoutParams(mapLp);
             mapButton.setOnClickListener(v -> {
                 Intent intent = new Intent(this, MapActivity.class);
                 intent.putExtra("city", city);
+                intent.putExtra("bgColor", bgColor);
+                intent.putExtra("textColor", textColor);
+                intent.putExtra("accentColor", accentColor);
                 startActivity(intent);
             });
+            mapLp.setMarginStart(buttonGapPx);
+            mapButton.setLayoutParams(mapLp);
+
 
             Button removeButton = new Button(this);
             removeButton.setText("Remove City");

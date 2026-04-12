@@ -48,6 +48,7 @@ public class WeatherActivity extends AppCompatActivity {
     private int fetchedHumidity;
     private double fetchedWind;
     private boolean weatherFetched = false;
+    private int bgColor, textColor, accentColor;
 
     /**
      * Initializes the weather screen.
@@ -69,6 +70,11 @@ public class WeatherActivity extends AppCompatActivity {
         // Retrieve city name from intent
         cityName = getIntent().getStringExtra("city");
 
+        // Get theme colors from intent
+        bgColor = getIntent().getIntExtra("bgColor", 0xFFFFFFFF);
+        textColor = getIntent().getIntExtra("textColor", 0xFF000000);
+        accentColor = getIntent().getIntExtra("accentColor", 0xFF6200EE);
+
         // Initialize UI components
         TextView weatherTitle = findViewById(R.id.weatherTitle);
         TextView tvCity = findViewById(R.id.tvCity);
@@ -78,6 +84,17 @@ public class WeatherActivity extends AppCompatActivity {
         TextView tvHumidity = findViewById(R.id.tvHumidity);
         TextView tvWind = findViewById(R.id.tvWind);
         Button btnWeatherInsights = findViewById(R.id.btnWeatherInsights);
+
+        // Apply theme colors
+        findViewById(R.id.weatherScrollView).setBackgroundColor(bgColor);
+        weatherTitle.setTextColor(textColor);
+        tvCity.setTextColor(textColor);
+        tvDateTime.setTextColor(textColor);
+        tvTemperature.setTextColor(textColor);
+        tvWeather.setTextColor(textColor);
+        tvHumidity.setTextColor(textColor);
+        tvWind.setTextColor(textColor);
+        btnWeatherInsights.setBackgroundColor(accentColor);
 
         // Display initial placeholder values
         String now = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
@@ -102,6 +119,9 @@ public class WeatherActivity extends AppCompatActivity {
             intent.putExtra("weatherDesc", fetchedDesc);
             intent.putExtra("humidity", fetchedHumidity);
             intent.putExtra("windSpeed", fetchedWind);
+            intent.putExtra("bgColor", bgColor);
+            intent.putExtra("textColor", textColor);
+            intent.putExtra("accentColor", accentColor);
             startActivity(intent);
         });
 

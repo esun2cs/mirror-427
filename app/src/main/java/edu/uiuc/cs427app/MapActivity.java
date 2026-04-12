@@ -77,6 +77,17 @@ public class MapActivity extends AppCompatActivity {
         latLonText = findViewById(R.id.latLonText);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
+        // Get theme colors from intent
+        int bgColor = getIntent().getIntExtra("bgColor", 0xFFFFFFFF);
+        int textColor = getIntent().getIntExtra("textColor", 0xFF000000);
+        int accentColor = getIntent().getIntExtra("accentColor", 0xFF6200EE);
+
+        // Apply theme colors
+        findViewById(R.id.mapScreenRoot).setBackgroundColor(bgColor);
+        mapTitle.setTextColor(textColor);
+        latLonText.setTextColor(textColor);
+        retryButton.setBackgroundColor(accentColor);
+
         cityName = getIntent().getStringExtra("city");
         if (cityName == null || cityName.trim().isEmpty()) {
             cityName = "Champaign";

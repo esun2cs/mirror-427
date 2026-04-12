@@ -43,6 +43,8 @@ public class WeatherInsightsActivity extends AppCompatActivity {
     private int humidity;
     private double windSpeed;
 
+    private int bgColor, textColor, accentColor;
+
     /**
      * Extracts weather data from the launching Intent, initializes the UI,
      * and kicks off LLM question generation.
@@ -60,6 +62,11 @@ public class WeatherInsightsActivity extends AppCompatActivity {
         humidity = getIntent().getIntExtra("humidity", 0);
         windSpeed = getIntent().getDoubleExtra("windSpeed", 0);
 
+        // Get theme colors from intent
+        bgColor = getIntent().getIntExtra("bgColor", 0xFFFFFFFF);
+        textColor = getIntent().getIntExtra("textColor", 0xFF000000);
+        accentColor = getIntent().getIntExtra("accentColor", 0xFF6200EE);
+
         tvInsightsStatus = findViewById(R.id.tvInsightsStatus);
         questionsContainer = findViewById(R.id.questionsContainer);
         tvAnswerLabel = findViewById(R.id.tvAnswerLabel);
@@ -67,6 +74,13 @@ public class WeatherInsightsActivity extends AppCompatActivity {
 
         TextView insightsTitle = findViewById(R.id.insightsTitle);
         insightsTitle.setText("Weather Insights for " + city);
+
+        // Apply theme colors
+        findViewById(R.id.insightsScrollView).setBackgroundColor(bgColor);
+        insightsTitle.setTextColor(textColor);
+        tvInsightsStatus.setTextColor(textColor);
+        tvAnswerLabel.setTextColor(textColor);
+        tvAnswer.setTextColor(textColor);
 
         generateQuestions();
     }
@@ -119,6 +133,8 @@ public class WeatherInsightsActivity extends AppCompatActivity {
                                         LinearLayout.LayoutParams.WRAP_CONTENT);
                                 params.setMargins(0, 12, 0, 0);
                                 btn.setLayoutParams(params);
+                                btn.setBackgroundColor(accentColor);
+                                btn.setTextColor(bgColor);
                                 btn.setOnClickListener(v -> fetchAnswer(question));
                                 questionsContainer.addView(btn);
                             } catch (Exception ignored) {}
