@@ -74,12 +74,9 @@ public class WeatherActivity extends AppCompatActivity {
         Button btnWeatherInsights = findViewById(R.id.btnWeatherInsights);
 
         // Display initial placeholder values
-        String now = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
-                .format(new Date());
-
         weatherTitle.setText("Weather for " + cityName);
         tvCity.setText("City: " + cityName);
-        tvDateTime.setText("Date/Time: " + now);
+        tvDateTime.setText("Date/Time: loading...");
         tvTemperature.setText("Temperature: loading...");
         tvWeather.setText("Weather: loading...");
         tvHumidity.setText("Humidity: loading...");
