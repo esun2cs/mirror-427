@@ -44,6 +44,7 @@ public class WeatherInsightsActivity extends AppCompatActivity {
     private double windSpeed;
 
     private int bgColor, textColor, accentColor;
+    private String weatherContext;
 
     /**
      * Extracts weather data from the launching Intent, initializes the UI,
@@ -82,6 +83,7 @@ public class WeatherInsightsActivity extends AppCompatActivity {
         tvAnswerLabel.setTextColor(textColor);
         tvAnswer.setTextColor(textColor);
 
+        weatherContext = buildWeatherContext();
         generateQuestions();
     }
 
@@ -102,7 +104,6 @@ public class WeatherInsightsActivity extends AppCompatActivity {
      */
     private void generateQuestions() {
         String apiKey = BuildConfig.GEMINI_API_KEY;
-        String weatherContext = buildWeatherContext();
 
         String prompt = weatherContext
                 + " Please generate exactly 2 context-specific questions that a user might ask"
@@ -168,7 +169,6 @@ public class WeatherInsightsActivity extends AppCompatActivity {
         tvAnswer.setText("Loading answer...");
 
         String apiKey = BuildConfig.GEMINI_API_KEY;
-        String weatherContext = buildWeatherContext();
 
         String prompt = weatherContext
                 + " Question: " + question
