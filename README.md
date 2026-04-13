@@ -218,19 +218,23 @@ We delegated tasks for finishing up Iteration 4 and made a tentative plan for th
 **Members present:**
 List the NetID of the people who attended the meeting
 
+malekar2, enyasun2, ashwini9, emagutu2, pochunk2
+
 **Meeting notes:**
 Explain the overall team progress and a summary of discussion
 
+We are planning the final stages of each project. We plan to start working on the testing for Iteration 5, and a couple of us are getting ahead on the 4th credit hour work.
+
 | NetID | Progress from last week | Tasks for next week |
 |-------|-------------------------|---------------------|
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
+|delin2|Look into github tasks for 4th credit hour|Check in on Iteration 5 work|
+|malekar2|Write tests for Iteration 5|Pivot to 4th Credit Hour work|
+|enyasun2|Write tests for Iteration 5|Pivot to 4th Credit Hour work|
+|ashwini9|Write tests for Iteration 5|Pivot to 4th Credit Hour work|
+|emagutu2|Write tests for Iteration 5|Pivot to 4th Credit Hour work|
+|pochunk2|Write tests for Iteration 5|Pivot to 4th Credit Hour work|
+|weiw15|Write tests for Iteration 5|Pivot to 4th Credit Hour work|
+|liyangw4|Write tests for Iteration 5|Pivot to 4th Credit Hour work|
 
 ### Project Week 9
 
