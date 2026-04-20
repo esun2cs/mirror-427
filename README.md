@@ -241,19 +241,23 @@ We are planning the final stages of each project. We plan to start working on th
 **Members present:**
 List the NetID of the people who attended the meeting
 
+malekar2, enyasun2, ashwini9, emagutu2
+
 **Meeting notes:**
 Explain the overall team progress and a summary of discussion
 
+We recapped our plan for the final stages of the project and confirmed deadlines.
+
 | NetID | Progress from last week | Tasks for next week |
 |-------|-------------------------|---------------------|
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
+|delin2|Continue looking into github tasks for 4th credit hour|Check in on Iteration 5 work|
+|malekar2|Continue writing tests for Iteration 5|Pivot to 4th Credit Hour work|
+|enyasun2|Continue writing tests for Iteration 5|Pivot to 4th Credit Hour work|
+|ashwini9|Continue writing tests for Iteration 5|Pivot to 4th Credit Hour work|
+|emagutu2|Continue writing tests for Iteration 5|Pivot to 4th Credit Hour work|
+|pochunk2|Continue writing tests for Iteration 5|Pivot to 4th Credit Hour work|
+|weiw15|Continue writing tests for Iteration 5|Pivot to 4th Credit Hour work|
+|liyangw4|Continue writing tests for Iteration 5|Pivot to 4th Credit Hour work|
 
 ### Project Week 10
 
