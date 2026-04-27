@@ -264,38 +264,46 @@ We recapped our plan for the final stages of the project and confirmed deadlines
 **Members present:**
 List the NetID of the people who attended the meeting
 
+delin2, malekar2, enyasun2, ashwini9, emagutu2, pochunk2, weiw15, liyangw4
+
 **Meeting notes:**
 Explain the overall team progress and a summary of discussion
 
+We discussed our progress (mainly Iteration 5 work) and confirmed we are almost done. 4th Credit Hour tasks will be our upcoming focus.
+
 | NetID | Progress from last week | Tasks for next week |
 |-------|-------------------------|---------------------|
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
+|delin2|4th credit hour task debugging|Continue on 4th credit hour|
+|malekar2|Finishing up Iteration 5 work|Pivot to 4th Credit Hour work|
+|enyasun2|Finishing up Iteration 5 work|Pivot to 4th Credit Hour work|
+|ashwini9|Finishing up Iteration 5 work|Pivot to 4th Credit Hour work|
+|emagutu2|4th credit hour task debugging|Continue on 4th credit hour|
+|pochunk2|Finishing up Iteration 5 work|Pivot to 4th Credit Hour work|
+|weiw15|Finishing up Iteration 5 work|Pivot to 4th Credit Hour work|
+|liyangw4|Finishing up Iteration 5 work|Pivot to 4th Credit Hour work|
 
 ### Project Week 11
 
 **Members present:**
 List the NetID of the people who attended the meeting
 
+malekar2, enyasun2, emagutu2, liyangw4
+
 **Meeting notes:**
 Explain the overall team progress and a summary of discussion
 
+We identified some things we are missing for the Iteration 5 work and created a plan for completing those tasks. We are all going to work on 4th credit hour tasks for the majority of this week.
+
 | NetID | Progress from last week | Tasks for next week |
 |-------|-------------------------|---------------------|
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
+|delin2|4th credit hour task performance enhancement|Finish up 4th credit hour work|
+|malekar2|Adding tooling to 4th credit hour|Finish up 4th credit hour work|
+|enyasun2|4th credit hour task performance enhancement|Finish up 4th credit hour work|
+|ashwini9|Adding tooling to 4th credit hour|Finish up 4th credit hour work|
+|emagutu2|Adding tooling to 4th credit hour|Finish up 4th credit hour work|
+|pochunk2|Start on PDF report|Finish up 4th credit hour work|
+|weiw15|Start on PDF report|Finish up 4th credit hour work|
+|liyangw4|4th credit hour task performance enhancement|Finish up 4th credit hour work|
 
 ### Project Week 12
 
