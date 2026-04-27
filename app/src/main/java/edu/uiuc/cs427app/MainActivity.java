@@ -39,6 +39,12 @@ import java.util.Set;
  */
 public class MainActivity extends AppCompatActivity {
 
+    /**
+     * When true, skips Nominatim validation to keep instrumentation tests
+     * deterministic and independent of network/service behavior.
+     */
+    private boolean testModeSkipValidation = false;
+
     private LinearLayout locationsContainer;
     private TextView emptyLocationsText;
     private String username;
@@ -60,6 +66,8 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        testModeSkipValidation = getIntent().getBooleanExtra("testModeSkipValidation", false);
 
         bgColor = getIntent().getIntExtra("bgColor", bgColor);
         textColor = getIntent().getIntExtra("textColor", textColor);
@@ -143,6 +151,15 @@ public class MainActivity extends AppCompatActivity {
 
         if (containsCityIgnoreCase(city)) {
             Toast.makeText(this, "That city is already in your list.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (testModeSkipValidation) {
+            // Test-only: bypass external validation so UI tests don't depend on network.
+            if (addCityIfMissing(city)) {
+                saveCitiesForUser();
+                renderCities();
+            }
             return;
         }
 
