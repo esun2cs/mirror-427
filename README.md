@@ -310,17 +310,21 @@ We identified some things we are missing for the Iteration 5 work and created a 
 **Members present:**
 List the NetID of the people who attended the meeting
 
+malekar2, enyasun2, ashwini9, emagutu2
+
 **Meeting notes:**
 Explain the overall team progress and a summary of discussion
 
+We discussed the final remaining tasks left to complete, mainly pertaining to the pdf submission for Iteration 5, and then running some of the open GitHub issues for the 4-Credit assignment.
+
 | NetID | Progress from last week | Tasks for next week |
 |-------|-------------------------|---------------------|
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
-|       |                         |                     |
+|delin2|4th credit hour full run|Help with final submissions|
+|malekar2|PDF submission work for 4th credit hour|Help with final submissions|
+|enyasun2|4th credit hour github issues|Help with final submissions|
+|ashwini9|4th credit hour github issues|Help with final submissions|
+|emagutu2|4th credit hour full run|Help with final submissions|
+|pochunk2|Iteration 5 PDF report|Help with final submissions|
+|weiw15|Iteration 5 PDF report|Help with final submissions|
+|liyangw4|PDF submission work for 4th credit hour|Help with final submissions|
 
