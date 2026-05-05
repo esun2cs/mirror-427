@@ -39,6 +39,15 @@ public class LLMAuthInstrumentedTest {
         Context context = ApplicationProvider.getApplicationContext();
         accountManager = AccountManager.get(context);
         cleanupTestAccounts();
+
+        // cache theme so signup doesn't hang waiting on Gemini
+        context.getSharedPreferences("user_themes", Context.MODE_PRIVATE)
+                .edit()
+                .putInt(TEST_USER_SIGNUP.toLowerCase() + "_bg", 0xFFFFFFFF)
+                .putInt(TEST_USER_SIGNUP.toLowerCase() + "_text", 0xFF000000)
+                .putInt(TEST_USER_SIGNUP.toLowerCase() + "_accent", 0xFF6200EE)
+                .putBoolean(TEST_USER_SIGNUP.toLowerCase() + "_cached", true)
+                .apply();
     }
 
     @After
