@@ -6,7 +6,6 @@ import android.content.Context;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
-import androidx.test.espresso.Espresso;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import org.junit.After;
@@ -17,7 +16,7 @@ import org.junit.runner.RunWith;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
-import static androidx.test.espresso.action.ViewActions.typeText;
+import static androidx.test.espresso.action.ViewActions.replaceText;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
@@ -68,11 +67,11 @@ public class LLMAuthInstrumentedTest {
     public void testSignup() throws InterruptedException {
         ActivityScenario.launch(LogInAuthActivity.class);
 
-        onView(withId(R.id.editUsername)).perform(typeText(TEST_USER_SIGNUP), closeSoftKeyboard());
+        onView(withId(R.id.editUsername)).perform(replaceText(TEST_USER_SIGNUP), closeSoftKeyboard());
         Thread.sleep(500);
-        onView(withId(R.id.editPassword)).perform(typeText(TEST_PASS), closeSoftKeyboard());
+        onView(withId(R.id.editPassword)).perform(replaceText(TEST_PASS), closeSoftKeyboard());
         Thread.sleep(500);
-        onView(withId(R.id.editThemeDescription)).perform(typeText(TEST_THEME), closeSoftKeyboard());
+        onView(withId(R.id.editThemeDescription)).perform(replaceText(TEST_THEME), closeSoftKeyboard());
         Thread.sleep(500);
 
         onView(withId(R.id.buttonSignup)).perform(click());
@@ -110,9 +109,9 @@ public class LLMAuthInstrumentedTest {
 
         ActivityScenario.launch(LogInAuthActivity.class);
 
-        onView(withId(R.id.editUsername)).perform(typeText(TEST_USER_LOGIN), closeSoftKeyboard());
+        onView(withId(R.id.editUsername)).perform(replaceText(TEST_USER_LOGIN), closeSoftKeyboard());
         Thread.sleep(500);
-        onView(withId(R.id.editPassword)).perform(typeText(TEST_PASS), closeSoftKeyboard());
+        onView(withId(R.id.editPassword)).perform(replaceText(TEST_PASS), closeSoftKeyboard());
         Thread.sleep(500);
 
         onView(withId(R.id.buttonLogin)).perform(click());

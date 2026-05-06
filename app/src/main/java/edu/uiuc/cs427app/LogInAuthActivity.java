@@ -138,7 +138,12 @@ public class LogInAuthActivity extends AppCompatActivity {
         if (success) {
             Toast.makeText(this, "Account created!", Toast.LENGTH_SHORT).show();
             saveThemeDescriptionForUser(username, themeDescription);
-            generateAndApplyTheme(themeDescription, username);
+            ThemeHelper.Theme cached = loadThemeColorsForUser(username);
+            if (cached != null) {
+                goToMain(username, cached);
+            } else {
+                generateAndApplyTheme(themeDescription, username);
+            }
         } else {
             Toast.makeText(this, "User already exists", Toast.LENGTH_SHORT).show();
         }
