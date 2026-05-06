@@ -140,7 +140,7 @@ public class LogOffAndInsightsTest {
         // tap Weather for Chicago
         onView(withText("Weather")).perform(click());
 
-        Thread.sleep(5000);
+        Thread.sleep(10000); // wait for weather API to finish
 
         onView(withId(R.id.btnWeatherInsights)).perform(click());
 
