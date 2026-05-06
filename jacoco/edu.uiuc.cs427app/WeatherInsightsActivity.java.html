@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>WeatherInsightsActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">edu.uiuc.cs427app</a> &gt; <span class="el_source">WeatherInsightsActivity.java</span></div><h1>WeatherInsightsActivity.java</h1><pre class="source lang-java linenums">package edu.uiuc.cs427app;
+
+import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+/**
+ * Displays LLM-generated weather insights for a selected city.
+ *
+ * On launch, calls the Gemini API to generate context-relevant questions
+ * based on current weather data. Each question is shown as a button. When
+ * tapped, Gemini is prompted again with the weather data and the chosen
+ * question, and the response is displayed on screen.
+ */
+<span class="fc" id="L30">public class WeatherInsightsActivity extends AppCompatActivity {</span>
+
+    private static final String TAG = &quot;WeatherInsightsActivity&quot;;
+
+    private TextView tvInsightsStatus;
+    private LinearLayout questionsContainer;
+    private TextView tvAnswerLabel;
+    private TextView tvAnswer;
+
+    /** Weather data received from {@link WeatherActivity} via Intent extras. */
+    private String city;
+    private double temperature;
+    private String weatherDesc;
+    private int humidity;
+    private double windSpeed;
+
+    private int bgColor, textColor, accentColor;
+    private String weatherContext;
+
+    /**
+     * Extracts weather data from the launching Intent, initializes the UI,
+     * and kicks off LLM question generation.
+     *
+     * @param savedInstanceState the saved instance state bundle, or null
+     */
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L57">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L58">        setContentView(R.layout.activity_weather_insights);</span>
+
+<span class="fc" id="L60">        city = getIntent().getStringExtra(&quot;city&quot;);</span>
+<span class="fc" id="L61">        temperature = getIntent().getDoubleExtra(&quot;temperature&quot;, 0);</span>
+<span class="fc" id="L62">        weatherDesc = getIntent().getStringExtra(&quot;weatherDesc&quot;);</span>
+<span class="fc" id="L63">        humidity = getIntent().getIntExtra(&quot;humidity&quot;, 0);</span>
+<span class="fc" id="L64">        windSpeed = getIntent().getDoubleExtra(&quot;windSpeed&quot;, 0);</span>
+
+        // Get theme colors from intent
+<span class="fc" id="L67">        bgColor = getIntent().getIntExtra(&quot;bgColor&quot;, 0xFFFFFFFF);</span>
+<span class="fc" id="L68">        textColor = getIntent().getIntExtra(&quot;textColor&quot;, 0xFF000000);</span>
+<span class="fc" id="L69">        accentColor = getIntent().getIntExtra(&quot;accentColor&quot;, 0xFF6200EE);</span>
+
+<span class="fc" id="L71">        tvInsightsStatus = findViewById(R.id.tvInsightsStatus);</span>
+<span class="fc" id="L72">        questionsContainer = findViewById(R.id.questionsContainer);</span>
+<span class="fc" id="L73">        tvAnswerLabel = findViewById(R.id.tvAnswerLabel);</span>
+<span class="fc" id="L74">        tvAnswer = findViewById(R.id.tvAnswer);</span>
+
+<span class="fc" id="L76">        TextView insightsTitle = findViewById(R.id.insightsTitle);</span>
+<span class="fc" id="L77">        insightsTitle.setText(&quot;Weather Insights for &quot; + city);</span>
+
+        // Apply theme colors
+<span class="fc" id="L80">        findViewById(R.id.insightsScrollView).setBackgroundColor(bgColor);</span>
+<span class="fc" id="L81">        insightsTitle.setTextColor(textColor);</span>
+<span class="fc" id="L82">        tvInsightsStatus.setTextColor(textColor);</span>
+<span class="fc" id="L83">        tvAnswerLabel.setTextColor(textColor);</span>
+<span class="fc" id="L84">        tvAnswer.setTextColor(textColor);</span>
+
+<span class="fc" id="L86">        weatherContext = buildWeatherContext();</span>
+<span class="fc" id="L87">        generateQuestions();</span>
+<span class="fc" id="L88">    }</span>
+
+    /**
+     * Builds a plain-text summary of the current weather data for use
+     * as context in Gemini prompts.
+     */
+    private String buildWeatherContext() {
+<span class="fc" id="L95">        return &quot;Today's weather in &quot; + city + &quot; is &quot; + weatherDesc</span>
+                + &quot;, temperature &quot; + temperature + &quot;°C&quot;
+                + &quot;, humidity &quot; + humidity + &quot;%&quot;
+                + &quot;, wind speed &quot; + windSpeed + &quot; m/s.&quot;;
+    }
+
+    /**
+     * Prompts Gemini to produce two context-specific questions based on
+     * the weather data. Each question is rendered as a tappable button.
+     */
+    private void generateQuestions() {
+<span class="fc" id="L106">        String apiKey = BuildConfig.GEMINI_API_KEY;</span>
+
+<span class="fc" id="L108">        String prompt = weatherContext</span>
+                + &quot; Please generate exactly 2 context-specific questions that a user might ask&quot;
+                + &quot; to help them make decisions about their day based on this weather.&quot;
+                + &quot; Respond ONLY with a JSON array of exactly 2 question strings, no extra text, no markdown.&quot;
+                + &quot; Example: [\&quot;What should I wear today?\&quot;, \&quot;Is it a good day for outdoor activities?\&quot;]&quot;;
+
+<span class="fc" id="L114">        callGemini(apiKey, prompt, new GeminiCallback() {</span>
+            /** Parses the LLM response JSON into question buttons. */
+            @Override
+            public void onSuccess(String result) {
+                try {
+<span class="nc" id="L119">                    String cleaned = result.trim()</span>
+<span class="nc" id="L120">                            .replace(&quot;```json&quot;, &quot;&quot;)</span>
+<span class="nc" id="L121">                            .replace(&quot;```&quot;, &quot;&quot;)</span>
+<span class="nc" id="L122">                            .trim();</span>
+<span class="nc" id="L123">                    JSONArray questions = new JSONArray(cleaned);</span>
+<span class="nc" id="L124">                    runOnUiThread(() -&gt; {</span>
+<span class="nc" id="L125">                        tvInsightsStatus.setVisibility(View.GONE);</span>
+<span class="nc bnc" id="L126" title="All 2 branches missed.">                        for (int i = 0; i &lt; questions.length(); i++) {</span>
+                            try {
+<span class="nc" id="L128">                                String question = questions.getString(i);</span>
+<span class="nc" id="L129">                                Button btn = new Button(WeatherInsightsActivity.this);</span>
+<span class="nc" id="L130">                                btn.setText(question);</span>
+<span class="nc" id="L131">                                btn.setTextSize(14);</span>
+<span class="nc" id="L132">                                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(</span>
+                                        LinearLayout.LayoutParams.MATCH_PARENT,
+                                        LinearLayout.LayoutParams.WRAP_CONTENT);
+<span class="nc" id="L135">                                params.setMargins(0, 12, 0, 0);</span>
+<span class="nc" id="L136">                                btn.setLayoutParams(params);</span>
+<span class="nc" id="L137">                                btn.setBackgroundColor(accentColor);</span>
+<span class="nc" id="L138">                                btn.setTextColor(bgColor);</span>
+<span class="nc" id="L139">                                btn.setOnClickListener(v -&gt; fetchAnswer(question));</span>
+<span class="nc" id="L140">                                questionsContainer.addView(btn);</span>
+<span class="nc" id="L141">                            } catch (Exception ignored) {}</span>
+                        }
+<span class="nc" id="L143">                    });</span>
+<span class="nc" id="L144">                } catch (Exception e) {</span>
+<span class="nc" id="L145">                    Log.e(TAG, &quot;Failed to parse questions: &quot; + e.getMessage(), e);</span>
+<span class="nc" id="L146">                    runOnUiThread(() -&gt;</span>
+<span class="nc" id="L147">                            tvInsightsStatus.setText(&quot;Failed to generate questions. Please try again.&quot;));</span>
+<span class="nc" id="L148">                }</span>
+<span class="nc" id="L149">            }</span>
+
+            /** Shows an error message if question generation fails. */
+            @Override
+            public void onFailure(String error) {
+<span class="fc" id="L154">                runOnUiThread(() -&gt;</span>
+<span class="fc" id="L155">                        tvInsightsStatus.setText(&quot;Failed to generate questions. Please try again.&quot;));</span>
+<span class="fc" id="L156">            }</span>
+        });
+<span class="fc" id="L158">    }</span>
+
+    /**
+     * Sends the selected question plus weather context to Gemini and
+     * displays the response in the answer area.
+     *
+     * @param question the user-selected question string
+     */
+    private void fetchAnswer(String question) {
+<span class="nc" id="L167">        tvAnswerLabel.setVisibility(View.VISIBLE);</span>
+<span class="nc" id="L168">        tvAnswer.setVisibility(View.VISIBLE);</span>
+<span class="nc" id="L169">        tvAnswer.setText(&quot;Loading answer...&quot;);</span>
+
+<span class="nc" id="L171">        String apiKey = BuildConfig.GEMINI_API_KEY;</span>
+
+<span class="nc" id="L173">        String prompt = weatherContext</span>
+                + &quot; Question: &quot; + question
+                + &quot; Please provide a helpful, concise answer based on the weather data.&quot;;
+
+<span class="nc" id="L177">        callGemini(apiKey, prompt, new GeminiCallback() {</span>
+            /** Displays the LLM answer on screen. */
+            @Override
+            public void onSuccess(String result) {
+<span class="nc" id="L181">                runOnUiThread(() -&gt; tvAnswer.setText(result.trim()));</span>
+<span class="nc" id="L182">            }</span>
+
+            /** Shows an error message if the answer request fails. */
+            @Override
+            public void onFailure(String error) {
+<span class="nc" id="L187">                runOnUiThread(() -&gt; tvAnswer.setText(&quot;Failed to get answer. Please try again.&quot;));</span>
+<span class="nc" id="L188">            }</span>
+        });
+<span class="nc" id="L190">    }</span>
+
+    /**
+     * Executes a Gemini API call on a background thread and delivers
+     * the result text via the provided callback.
+     *
+     * @param apiKey   the Gemini API key from BuildConfig
+     * @param prompt   the full prompt to send
+     * @param callback success/failure handler
+     */
+    private void callGemini(String apiKey, String prompt, GeminiCallback callback) {
+<span class="fc" id="L201">        new Thread(() -&gt; {</span>
+            try {
+<span class="fc" id="L203">                String urlStr = &quot;https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=&quot; + apiKey;</span>
+<span class="fc" id="L204">                URL url = new URL(urlStr);</span>
+<span class="fc" id="L205">                HttpURLConnection conn = (HttpURLConnection) url.openConnection();</span>
+<span class="fc" id="L206">                conn.setConnectTimeout(15000);</span>
+<span class="fc" id="L207">                conn.setReadTimeout(15000);</span>
+<span class="fc" id="L208">                conn.setRequestMethod(&quot;POST&quot;);</span>
+<span class="fc" id="L209">                conn.setRequestProperty(&quot;Content-Type&quot;, &quot;application/json&quot;);</span>
+<span class="fc" id="L210">                conn.setDoOutput(true);</span>
+
+<span class="fc" id="L212">                String requestBody = &quot;{\&quot;contents\&quot;:[{\&quot;parts\&quot;:[{\&quot;text\&quot;:\&quot;&quot;</span>
+<span class="fc" id="L213">                        + prompt.replace(&quot;\\&quot;, &quot;\\\\&quot;).replace(&quot;\&quot;&quot;, &quot;\\\&quot;&quot;).replace(&quot;\n&quot;, &quot;\\n&quot;)</span>
+                        + &quot;\&quot;}]}]}&quot;;
+
+<span class="fc" id="L216">                OutputStream os = conn.getOutputStream();</span>
+<span class="fc" id="L217">                os.write(requestBody.getBytes(&quot;UTF-8&quot;));</span>
+<span class="fc" id="L218">                os.close();</span>
+
+<span class="fc" id="L220">                int responseCode = conn.getResponseCode();</span>
+<span class="fc" id="L221">                BufferedReader br = new BufferedReader(new InputStreamReader(</span>
+<span class="pc bpc" id="L222" title="1 of 2 branches missed.">                        responseCode &gt;= 400 ? conn.getErrorStream() : conn.getInputStream(),</span>
+                        &quot;UTF-8&quot;));
+<span class="fc" id="L224">                StringBuilder response = new StringBuilder();</span>
+                String line;
+<span class="fc bfc" id="L226" title="All 2 branches covered.">                while ((line = br.readLine()) != null) {</span>
+<span class="fc" id="L227">                    response.append(line);</span>
+                }
+<span class="fc" id="L229">                br.close();</span>
+
+<span class="pc bpc" id="L231" title="1 of 2 branches missed.">                if (responseCode &gt;= 400) {</span>
+<span class="fc" id="L232">                    throw new RuntimeException(&quot;Gemini API returned HTTP &quot; + responseCode);</span>
+                }
+
+<span class="nc" id="L235">                JSONObject json = new JSONObject(response.toString());</span>
+<span class="nc" id="L236">                String resultText = json</span>
+<span class="nc" id="L237">                        .getJSONArray(&quot;candidates&quot;)</span>
+<span class="nc" id="L238">                        .getJSONObject(0)</span>
+<span class="nc" id="L239">                        .getJSONObject(&quot;content&quot;)</span>
+<span class="nc" id="L240">                        .getJSONArray(&quot;parts&quot;)</span>
+<span class="nc" id="L241">                        .getJSONObject(0)</span>
+<span class="nc" id="L242">                        .getString(&quot;text&quot;);</span>
+
+<span class="nc" id="L244">                callback.onSuccess(resultText);</span>
+
+<span class="fc" id="L246">            } catch (Exception e) {</span>
+<span class="fc" id="L247">                Log.e(TAG, &quot;Gemini API call failed: &quot; + e.getMessage(), e);</span>
+<span class="fc" id="L248">                callback.onFailure(e.getMessage());</span>
+<span class="nc" id="L249">            }</span>
+<span class="fc" id="L250">        }).start();</span>
+<span class="fc" id="L251">    }</span>
+
+    /** Callback interface for asynchronous Gemini API calls. */
+    private interface GeminiCallback {
+        /** Called when the API call succeeds with the response text. */
+        void onSuccess(String result);
+        /** Called when the API call fails with an error message. */
+        void onFailure(String error);
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DetailsActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">edu.uiuc.cs427app</a> &gt; <span class="el_source">DetailsActivity.java</span></div><h1>DetailsActivity.java</h1><pre class="source lang-java linenums">package edu.uiuc.cs427app;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+/**
+ * Displays detailed weather information for a selected city.
+ * Receives the city name through an Intent extra ({@code &quot;city&quot;}) from
+ * {@link MainActivity} and populates the welcome message and weather
+ * information TextViews. The Show Map button launches {@link MapActivity}
+ * to display the city on an interactive map, and the weather button
+ * launches {@link WeatherActivity}.
+ */
+<span class="fc" id="L19">public class DetailsActivity extends AppCompatActivity implements View.OnClickListener {</span>
+
+    /**
+     * Initializes the details screen. Extracts the city name from the
+     * incoming Intent, builds welcome and weather-info strings, and
+     * populates the corresponding TextViews. Also wires the map and
+     * weather buttons.
+     *
+     * @param savedInstanceState the saved instance state bundle, or null
+     */
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L31">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L32">        setContentView(R.layout.activity_details);</span>
+
+        // Process the Intent payload that has opened this Activity and show the information accordingly
+<span class="fc" id="L35">        String cityName = getIntent().getStringExtra(&quot;city&quot;);</span>
+<span class="fc" id="L36">        String welcome = &quot;Welcome to the &quot; + cityName;</span>
+<span class="fc" id="L37">        String cityWeatherInfo = &quot;Detailed information about the weather of &quot; + cityName;</span>
+
+        // Initializing the GUI elements
+<span class="fc" id="L40">        TextView welcomeMessage = findViewById(R.id.welcomeText);</span>
+<span class="fc" id="L41">        TextView cityInfoMessage = findViewById(R.id.cityInfo);</span>
+
+<span class="fc" id="L43">        welcomeMessage.setText(welcome);</span>
+<span class="fc" id="L44">        cityInfoMessage.setText(cityWeatherInfo);</span>
+        // Get the weather information from a Service that connects to a weather server and show the results
+
+        // Initialize the &quot;Show Map&quot; button and set onClick listener
+<span class="fc" id="L48">        Button buttonMap = findViewById(R.id.mapButton);</span>
+<span class="fc" id="L49">        buttonMap.setOnClickListener(this);</span>
+
+        // Initialize the weather button and set onClick listener
+<span class="fc" id="L52">        Button buttonWeather = findViewById(R.id.buttonWeather);</span>
+<span class="fc" id="L53">        buttonWeather.setOnClickListener(this);</span>
+<span class="fc" id="L54">    }</span>
+
+    /**
+     * Handles click events for buttons on this page. Launches
+     * {@link MapActivity} or {@link WeatherActivity} with the selected
+     * city name as an Intent extra.
+     *
+     * @param view the view that was clicked
+     */
+    @Override
+    public void onClick(View view) {
+<span class="fc" id="L65">        String cityName = getIntent().getStringExtra(&quot;city&quot;);</span>
+
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">        if (view.getId() == R.id.mapButton) {</span>
+<span class="fc" id="L68">            Intent intent = new Intent(DetailsActivity.this, MapActivity.class);</span>
+<span class="fc" id="L69">            intent.putExtra(&quot;city&quot;, cityName);</span>
+<span class="fc" id="L70">            startActivity(intent);</span>
+<span class="pc bnc" id="L71" title="All 2 branches missed.">        } else if (view.getId() == R.id.buttonWeather) {</span>
+<span class="nc" id="L72">            Intent intent = new Intent(DetailsActivity.this, WeatherActivity.class);</span>
+<span class="nc" id="L73">            intent.putExtra(&quot;city&quot;, cityName);</span>
+<span class="nc" id="L74">            startActivity(intent);</span>
+        }
+<span class="fc" id="L76">    }</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

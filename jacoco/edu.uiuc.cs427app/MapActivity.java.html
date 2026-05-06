@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MapActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">edu.uiuc.cs427app</a> &gt; <span class="el_source">MapActivity.java</span></div><h1>MapActivity.java</h1><pre class="source lang-java linenums">package edu.uiuc.cs427app;
+
+import android.location.Address;
+import android.location.Geocoder;
+import android.location.LocationManager;
+import android.location.Location;
+import android.os.Bundle;
+import android.preference.PreferenceManager;
+import android.view.View;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+import android.content.SharedPreferences;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import org.osmdroid.api.IMapController;
+import org.osmdroid.config.Configuration;
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
+import org.osmdroid.util.GeoPoint;
+import org.osmdroid.views.MapView;
+import org.osmdroid.views.overlay.Marker;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Displays a map for the selected city using an external map provider.
+ * This activity centers the map on the resolved city location, supports
+ * zoom and pan gestures, handles lookup failures, and caches the most
+ * recently viewed city coordinates in SharedPreferences.
+ */
+<span class="fc" id="L34">public class MapActivity extends AppCompatActivity {</span>
+
+    /** SharedPreferences file used to cache the most recently viewed city map data. */
+    private static final String MAP_CACHE_PREFS = &quot;map_cache&quot;;
+
+    /** Default zoom level used when centering on a city. */
+    private static final double DEFAULT_ZOOM = 10.0;
+
+    /** Map widget used to render tiles and overlays. */
+    private MapView mapView;
+
+    /** Button displayed when map/city lookup fails, allowing the user to retry. */
+    private Button retryButton;
+
+    /** Title text displayed above the map. */
+    private TextView mapTitle;
+
+    /** Name of the city selected by the user. */
+    private String cityName;
+
+    /** Displays the latitude and longitude of the city selected by the user. */
+    private TextView latLonText;
+
+    /**
+     * Initializes the map screen, loads osmdroid configuration, extracts
+     * the selected city from the launching Intent, and begins loading
+     * the city map.
+     *
+     * @param savedInstanceState the saved instance state bundle, or null
+     */
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L66">        super.onCreate(savedInstanceState);</span>
+
+<span class="fc" id="L68">        Configuration.getInstance().load(</span>
+<span class="fc" id="L69">                getApplicationContext(),</span>
+<span class="fc" id="L70">                PreferenceManager.getDefaultSharedPreferences(getApplicationContext())</span>
+        );
+<span class="fc" id="L72">        Configuration.getInstance().setUserAgentValue(getPackageName());</span>
+
+<span class="fc" id="L74">        setContentView(R.layout.activity_map);</span>
+
+<span class="fc" id="L76">        mapView = findViewById(R.id.mapView);</span>
+<span class="fc" id="L77">        retryButton = findViewById(R.id.retryMapButton);</span>
+<span class="fc" id="L78">        mapTitle = findViewById(R.id.mapTitle);</span>
+<span class="fc" id="L79">        latLonText = findViewById(R.id.latLonText);</span>
+<span class="fc" id="L80">        getSupportActionBar().setDisplayHomeAsUpEnabled(true);</span>
+
+        // Get theme colors from intent
+<span class="fc" id="L83">        int bgColor = getIntent().getIntExtra(&quot;bgColor&quot;, 0xFFFFFFFF);</span>
+<span class="fc" id="L84">        int textColor = getIntent().getIntExtra(&quot;textColor&quot;, 0xFF000000);</span>
+<span class="fc" id="L85">        int accentColor = getIntent().getIntExtra(&quot;accentColor&quot;, 0xFF6200EE);</span>
+
+        // Apply theme colors
+<span class="fc" id="L88">        findViewById(R.id.mapScreenRoot).setBackgroundColor(bgColor);</span>
+<span class="fc" id="L89">        mapTitle.setTextColor(textColor);</span>
+<span class="fc" id="L90">        latLonText.setTextColor(textColor);</span>
+<span class="fc" id="L91">        retryButton.setBackgroundColor(accentColor);</span>
+
+<span class="fc" id="L93">        cityName = getIntent().getStringExtra(&quot;city&quot;);</span>
+<span class="pc bpc" id="L94" title="2 of 4 branches missed.">        if (cityName == null || cityName.trim().isEmpty()) {</span>
+<span class="nc" id="L95">            Toast.makeText(this, &quot;No city was selected.&quot;, Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L96">            finish();</span>
+<span class="nc" id="L97">            return;</span>
+        }
+
+<span class="fc" id="L100">        mapTitle.setText(&quot;Map for &quot; + cityName);</span>
+
+<span class="fc" id="L102">        mapView.setTileSource(TileSourceFactory.MAPNIK);</span>
+<span class="fc" id="L103">        mapView.setBuiltInZoomControls(true);</span>
+<span class="fc" id="L104">        mapView.setMultiTouchControls(true);</span>
+
+        // check if mock coordinates were passed in (for testing)
+<span class="fc" id="L107">        double mockLat = getIntent().getDoubleExtra(&quot;mock_lat&quot;, Double.NaN);</span>
+<span class="fc" id="L108">        double mockLon = getIntent().getDoubleExtra(&quot;mock_lon&quot;, Double.NaN);</span>
+
+<span class="pc bpc" id="L110" title="1 of 4 branches missed.">        if (!Double.isNaN(mockLat) &amp;&amp; !Double.isNaN(mockLon)) {</span>
+<span class="fc" id="L111">            GeoPoint mockPoint = new GeoPoint(mockLat, mockLon);</span>
+<span class="fc" id="L112">            showPointOnMap(mockPoint, &quot;Mock Location&quot;);</span>
+<span class="fc" id="L113">            return; // skip normal city loading</span>
+        }
+
+        // Check if a mock GPS location was injected (used by location mocking tests)
+<span class="fc" id="L117">        LocationManager locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);</span>
+        try {
+<span class="fc" id="L119">            Location location = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">            if (location != null) {</span>
+<span class="fc" id="L121">                GeoPoint currentPoint = new GeoPoint(location.getLatitude(), location.getLongitude());</span>
+<span class="fc" id="L122">                latLonText.setText(&quot;Latitude: &quot; + currentPoint.getLatitude()</span>
+<span class="fc" id="L123">                        + &quot;, Longitude: &quot; + currentPoint.getLongitude());</span>
+<span class="fc" id="L124">                showPointOnMap(currentPoint, cityName);</span>
+<span class="fc" id="L125">                return;</span>
+            }
+<span class="fc" id="L127">        } catch (SecurityException e) {</span>
+            // no location permission, fall through to geocoder
+<span class="fc" id="L129">        }</span>
+
+<span class="pc" id="L131">        retryButton.setOnClickListener(v -&gt; loadCityMap());</span>
+
+<span class="fc" id="L133">        loadCityMap();</span>
+<span class="fc" id="L134">    }</span>
+
+    /**
+     * Reloads osmdroid state when the activity becomes visible.
+     */
+    @Override
+    protected void onResume() {
+<span class="fc" id="L141">        super.onResume();</span>
+<span class="fc" id="L142">        mapView.onResume();</span>
+<span class="fc" id="L143">    }</span>
+
+    /**
+     * Pauses osmdroid resources when the activity is no longer in the foreground.
+     */
+    @Override
+    protected void onPause() {
+<span class="fc" id="L150">        super.onPause();</span>
+<span class="fc" id="L151">        mapView.onPause();</span>
+<span class="fc" id="L152">    }</span>
+
+    /**
+     * Handles action bar item selections for this activity.
+     * Finishes the current screen and returns to the previous screen
+     * when the user presses the action bar back button.
+     *
+     * @param item the selected menu item in the action bar
+     * @return true if the back button press is handled here; otherwise returns the parent result
+     */
+    @Override
+    public boolean onOptionsItemSelected(android.view.MenuItem item) {
+<span class="nc bnc" id="L164" title="All 2 branches missed.">        if (item.getItemId() == android.R.id.home) {</span>
+<span class="nc" id="L165">            finish();</span>
+<span class="nc" id="L166">            return true;</span>
+        }
+<span class="nc" id="L168">        return super.onOptionsItemSelected(item);</span>
+    }
+
+    /**
+     * Resolves the selected city into map coordinates, using cached
+     * coordinates first when available. If lookup succeeds, the map is
+     * centered on the city and a marker is added. If lookup fails, the
+     * user is informed and offered a retry button.
+     */
+    private void loadCityMap() {
+<span class="fc" id="L178">        retryButton.setVisibility(View.GONE);</span>
+
+<span class="fc" id="L180">        GeoPoint cachedPoint = getCachedPointForCity(cityName);</span>
+<span class="pc bpc" id="L181" title="1 of 2 branches missed.">        if (cachedPoint != null) {</span>
+<span class="nc" id="L182">            runOnUiThread(() -&gt; showPointOnMap(cachedPoint, cityName));</span>
+<span class="nc" id="L183">            return;</span>
+        }
+
+<span class="fc" id="L186">        new Thread(() -&gt; {</span>
+            try {
+<span class="fc" id="L188">                GeoPoint resolvedPoint = resolveCityToGeoPoint(cityName);</span>
+<span class="pc bpc" id="L189" title="1 of 2 branches missed.">                if (resolvedPoint == null) {</span>
+<span class="nc" id="L190">                    runOnUiThread(this::showLookupFailure);</span>
+<span class="nc" id="L191">                    return;</span>
+                }
+
+<span class="fc" id="L194">                cachePointForCity(cityName, resolvedPoint);</span>
+<span class="fc" id="L195">                runOnUiThread(() -&gt; showPointOnMap(resolvedPoint, cityName));</span>
+<span class="nc" id="L196">            } catch (Exception e) {</span>
+<span class="nc" id="L197">                runOnUiThread(this::showLookupFailure);</span>
+<span class="fc" id="L198">            }</span>
+<span class="fc" id="L199">        }).start();</span>
+<span class="fc" id="L200">    }</span>
+
+    /**
+     * Uses Android's Geocoder to resolve a city name into latitude and longitude.
+     *
+     * @param city the city name to resolve
+     * @return a GeoPoint for the city, or null if the city could not be resolved
+     * @throws IOException if a network or backend geocoding error occurs
+     */
+    @SuppressWarnings(&quot;deprecation&quot;)
+    private GeoPoint resolveCityToGeoPoint(String city) throws IOException {
+<span class="fc" id="L211">        Geocoder geocoder = new Geocoder(this, Locale.getDefault());</span>
+<span class="fc" id="L212">        List&lt;Address&gt; results = geocoder.getFromLocationName(city, 1);</span>
+
+<span class="pc bpc" id="L214" title="2 of 4 branches missed.">        if (results == null || results.isEmpty()) {</span>
+<span class="nc" id="L215">            return null;</span>
+        }
+
+<span class="fc" id="L218">        Address address = results.get(0);</span>
+<span class="fc" id="L219">        return new GeoPoint(address.getLatitude(), address.getLongitude());</span>
+    }
+
+    /**
+     * Displays the resolved city on the map by centering the camera,
+     * clearing old overlays, and adding a marker for the selected city.
+     *
+     * @param point the resolved geographic point for the city
+     * @param city  the selected city name
+     */
+    private void showPointOnMap(GeoPoint point, String city) {
+<span class="pc bpc" id="L230" title="2 of 4 branches missed.">        if (mapView == null || mapView.getRepository() == null) return;</span>
+<span class="fc" id="L231">        mapView.getOverlays().clear();</span>
+
+<span class="fc" id="L233">        IMapController controller = mapView.getController();</span>
+<span class="fc" id="L234">        controller.setZoom(DEFAULT_ZOOM);</span>
+<span class="fc" id="L235">        controller.setCenter(point);</span>
+
+<span class="fc" id="L237">        Marker marker = new Marker(mapView);</span>
+<span class="fc" id="L238">        marker.setPosition(point);</span>
+<span class="fc" id="L239">        marker.setTitle(city);</span>
+<span class="fc" id="L240">        marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);</span>
+
+<span class="fc" id="L242">        mapView.getOverlays().add(marker);</span>
+<span class="fc" id="L243">        mapView.invalidate();</span>
+
+<span class="fc" id="L245">        double lat = point.getLatitude();</span>
+<span class="fc" id="L246">        double lon = point.getLongitude();</span>
+<span class="fc" id="L247">        latLonText.setText(&quot;Latitude: &quot; + lat + &quot;, Longitude: &quot; + lon);</span>
+
+<span class="fc" id="L249">        Toast.makeText(this, &quot;Loaded map for &quot; + city, Toast.LENGTH_SHORT).show();</span>
+<span class="fc" id="L250">    }</span>
+
+    /**
+     * Displays an error message and shows the retry button when the map
+     * cannot be loaded or the city cannot be resolved.
+     */
+    private void showLookupFailure() {
+<span class="nc" id="L257">        Toast.makeText(</span>
+                this,
+                &quot;Could not load the map for &quot; + cityName + &quot;. Please retry.&quot;,
+                Toast.LENGTH_LONG
+<span class="nc" id="L261">        ).show();</span>
+<span class="nc" id="L262">        retryButton.setVisibility(View.VISIBLE);</span>
+<span class="nc" id="L263">    }</span>
+
+    /**
+     * Returns cached coordinates for the selected city if the most recently
+     * viewed cached city matches the requested city.
+     *
+     * @param city the city whose cached coordinates are requested
+     * @return a GeoPoint from cache, or null if no matching cached value exists
+     */
+    private GeoPoint getCachedPointForCity(String city) {
+<span class="fc" id="L273">        SharedPreferences prefs = getSharedPreferences(MAP_CACHE_PREFS, MODE_PRIVATE);</span>
+<span class="fc" id="L274">        String cachedCity = prefs.getString(&quot;last_city_name&quot;, null);</span>
+
+<span class="pc bpc" id="L276" title="1 of 4 branches missed.">        if (cachedCity == null || !cachedCity.equalsIgnoreCase(city)) {</span>
+<span class="fc" id="L277">            return null;</span>
+        }
+
+<span class="nc bnc" id="L280" title="All 4 branches missed.">        if (!prefs.contains(&quot;last_city_lat&quot;) || !prefs.contains(&quot;last_city_lon&quot;)) {</span>
+<span class="nc" id="L281">            return null;</span>
+        }
+
+<span class="nc" id="L284">        double lat = Double.longBitsToDouble(</span>
+<span class="nc" id="L285">                prefs.getLong(&quot;last_city_lat&quot;, Double.doubleToLongBits(0.0))</span>
+        );
+<span class="nc" id="L287">        double lon = Double.longBitsToDouble(</span>
+<span class="nc" id="L288">                prefs.getLong(&quot;last_city_lon&quot;, Double.doubleToLongBits(0.0))</span>
+        );
+
+<span class="nc" id="L291">        return new GeoPoint(lat, lon);</span>
+    }
+
+    /**
+     * Caches the most recently viewed city name and coordinates.
+     *
+     * @param city  the city name to cache
+     * @param point the resolved coordinates to cache
+     */
+    private void cachePointForCity(String city, GeoPoint point) {
+<span class="fc" id="L301">        SharedPreferences prefs = getSharedPreferences(MAP_CACHE_PREFS, MODE_PRIVATE);</span>
+<span class="fc" id="L302">        prefs.edit()</span>
+<span class="fc" id="L303">                .putString(&quot;last_city_name&quot;, city)</span>
+<span class="fc" id="L304">                .putLong(&quot;last_city_lat&quot;, Double.doubleToLongBits(point.getLatitude()))</span>
+<span class="fc" id="L305">                .putLong(&quot;last_city_lon&quot;, Double.doubleToLongBits(point.getLongitude()))</span>
+<span class="fc" id="L306">                .apply();</span>
+<span class="fc" id="L307">    }</span>
+    /**
+     * Handles the action bar back button press to return to the previous screen.
+     */
+    @Override
+    public boolean onSupportNavigateUp() {
+<span class="nc" id="L313">        finish();</span>
+<span class="nc" id="L314">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

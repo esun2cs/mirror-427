@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>WeatherActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">edu.uiuc.cs427app</a> &gt; <span class="el_source">WeatherActivity.java</span></div><h1>WeatherActivity.java</h1><pre class="source lang-java linenums">package edu.uiuc.cs427app;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.MenuItem;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.net.URLEncoder;
+
+import okhttp3.Call;
+import okhttp3.Callback;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
+
+/**
+ * Displays current weather information for a selected city.
+ * This activity receives a city name, and then fetches real-time weather
+ * data from the OpenWeather API, and displays key information including
+ * date&amp;time. temperature, weather condition, humidity and wind.
+ */
+<span class="fc" id="L33">public class WeatherActivity extends AppCompatActivity {</span>
+
+    /** HTTP client used to perform API requests. */
+<span class="fc" id="L36">    private final OkHttpClient client = new OkHttpClient();</span>
+
+    /** Weather data stored after a successful fetch, for passing to WeatherInsightsActivity. */
+    private String cityName;
+    private double fetchedTemp;
+    private String fetchedDesc;
+    private int fetchedHumidity;
+    private double fetchedWind;
+<span class="fc" id="L44">    private boolean weatherFetched = false;</span>
+    private int bgColor, textColor, accentColor;
+
+    /** For weather information display */
+    private TextView weatherTitle;
+    private TextView tvCity;
+    private TextView tvDateTime;
+    private TextView tvTemperature;
+    private TextView tvWeather;
+    private TextView tvHumidity;
+    private TextView tvWind;
+    private Button btnWeatherInsights;
+
+    /**
+     * Initializes the weather screen.
+     *
+     * Extracts the selected city name from the Intent, initializes UI elements,
+     * displays placeholder values, and triggers the weather data fetch.
+     *
+     * @param savedInstanceState the saved instance state bundle, or null
+     */
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L67">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L68">        setContentView(R.layout.activity_weather);</span>
+
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">        if (getSupportActionBar() != null) {</span>
+<span class="fc" id="L71">            getSupportActionBar().setDisplayHomeAsUpEnabled(true);</span>
+        }
+
+        // Retrieve city name from intent
+<span class="fc" id="L75">        cityName = getIntent().getStringExtra(&quot;city&quot;);</span>
+
+        // Get theme colors from intent
+<span class="fc" id="L78">        bgColor = getIntent().getIntExtra(&quot;bgColor&quot;, 0xFFFFFFFF);</span>
+<span class="fc" id="L79">        textColor = getIntent().getIntExtra(&quot;textColor&quot;, 0xFF000000);</span>
+<span class="fc" id="L80">        accentColor = getIntent().getIntExtra(&quot;accentColor&quot;, 0xFF6200EE);</span>
+
+        // Initialize UI components
+<span class="fc" id="L83">        weatherTitle = findViewById(R.id.weatherTitle);</span>
+<span class="fc" id="L84">        tvCity = findViewById(R.id.tvCity);</span>
+<span class="fc" id="L85">        tvDateTime = findViewById(R.id.tvDateTime);</span>
+<span class="fc" id="L86">        tvTemperature = findViewById(R.id.tvTemperature);</span>
+<span class="fc" id="L87">        tvWeather = findViewById(R.id.tvWeather);</span>
+<span class="fc" id="L88">        tvHumidity = findViewById(R.id.tvHumidity);</span>
+<span class="fc" id="L89">        tvWind = findViewById(R.id.tvWind);</span>
+<span class="fc" id="L90">        btnWeatherInsights = findViewById(R.id.btnWeatherInsights);</span>
+
+        // Apply theme colors
+<span class="fc" id="L93">        findViewById(R.id.weatherScrollView).setBackgroundColor(bgColor);</span>
+<span class="fc" id="L94">        weatherTitle.setTextColor(textColor);</span>
+<span class="fc" id="L95">        tvCity.setTextColor(textColor);</span>
+<span class="fc" id="L96">        tvDateTime.setTextColor(textColor);</span>
+<span class="fc" id="L97">        tvTemperature.setTextColor(textColor);</span>
+<span class="fc" id="L98">        tvWeather.setTextColor(textColor);</span>
+<span class="fc" id="L99">        tvHumidity.setTextColor(textColor);</span>
+<span class="fc" id="L100">        tvWind.setTextColor(textColor);</span>
+<span class="fc" id="L101">        btnWeatherInsights.setBackgroundColor(accentColor);</span>
+
+        // Display initial placeholder values
+<span class="fc" id="L104">        String now = new SimpleDateFormat(&quot;yyyy-MM-dd HH:mm:ss&quot;, Locale.getDefault())</span>
+<span class="fc" id="L105">                .format(new Date());</span>
+
+<span class="fc" id="L107">        weatherTitle.setText(&quot;Weather Information&quot;);</span>
+<span class="fc" id="L108">        tvCity.setText(&quot;City: &quot; + cityName);</span>
+<span class="fc" id="L109">        tvDateTime.setText(&quot;Date/Time: &quot; + now);</span>
+<span class="fc" id="L110">        tvTemperature.setText(&quot;Temperature: loading...&quot;);</span>
+<span class="fc" id="L111">        tvWeather.setText(&quot;Weather: loading...&quot;);</span>
+<span class="fc" id="L112">        tvHumidity.setText(&quot;Humidity: loading...&quot;);</span>
+<span class="fc" id="L113">        tvWind.setText(&quot;Wind: loading...&quot;);</span>
+
+<span class="fc" id="L115">        btnWeatherInsights.setOnClickListener(v -&gt; {</span>
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">            if (!weatherFetched) {</span>
+<span class="nc" id="L117">                Toast.makeText(this, &quot;Weather data is still loading, please wait.&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L118">                return;</span>
+            }
+<span class="fc" id="L120">            Intent intent = new Intent(this, WeatherInsightsActivity.class);</span>
+<span class="fc" id="L121">            intent.putExtra(&quot;city&quot;, cityName);</span>
+<span class="fc" id="L122">            intent.putExtra(&quot;temperature&quot;, fetchedTemp);</span>
+<span class="fc" id="L123">            intent.putExtra(&quot;weatherDesc&quot;, fetchedDesc);</span>
+<span class="fc" id="L124">            intent.putExtra(&quot;humidity&quot;, fetchedHumidity);</span>
+<span class="fc" id="L125">            intent.putExtra(&quot;windSpeed&quot;, fetchedWind);</span>
+<span class="fc" id="L126">            intent.putExtra(&quot;bgColor&quot;, bgColor);</span>
+<span class="fc" id="L127">            intent.putExtra(&quot;textColor&quot;, textColor);</span>
+<span class="fc" id="L128">            intent.putExtra(&quot;accentColor&quot;, accentColor);</span>
+<span class="fc" id="L129">            startActivity(intent);</span>
+<span class="fc" id="L130">        });</span>
+
+        // Fetch real-time weather data
+<span class="fc" id="L133">        fetchWeather();</span>
+<span class="fc" id="L134">    }</span>
+
+    /**
+     * Handles the action bar up (back) control: returns to the previous screen
+     * (typically {@link MainActivity}).
+     */
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+<span class="nc bnc" id="L142" title="All 2 branches missed.">        if (item.getItemId() == android.R.id.home) {</span>
+<span class="nc" id="L143">            finish();</span>
+<span class="nc" id="L144">            return true;</span>
+        }
+<span class="nc" id="L146">        return super.onOptionsItemSelected(item);</span>
+    }
+
+    /**
+     * Fetches weather data from the OpenWeather API.
+     *
+     * Builds the API request using the provided city name, sends an asynchronous
+     * HTTP request, and updates the UI with the parsed results.
+     */
+    private void fetchWeather() {
+<span class="fc" id="L156">        String apiKey = BuildConfig.OPEN_WEATHER_API_KEY;</span>
+
+        // Check if API key is available
+<span class="pc bpc" id="L159" title="2 of 4 branches missed.">        if (apiKey == null || apiKey.isEmpty()) {</span>
+<span class="nc" id="L160">            Toast.makeText(this, &quot;Weather API key is missing&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L161">            return;</span>
+        }
+
+        // Build API URL (metric units for Celsius)
+        String encodedCity;
+        try {
+<span class="fc" id="L167">            encodedCity = URLEncoder.encode(cityName, &quot;UTF-8&quot;);</span>
+<span class="nc" id="L168">        } catch (Exception e) {</span>
+<span class="nc" id="L169">            encodedCity = cityName;</span>
+<span class="fc" id="L170">        }</span>
+
+<span class="fc" id="L172">        String url = &quot;https://api.openweathermap.org/data/2.5/weather?q=&quot;</span>
+                + encodedCity
+                + &quot;&amp;appid=&quot; + apiKey
+                + &quot;&amp;units=metric&quot;;
+
+<span class="fc" id="L177">        Request request = new Request.Builder()</span>
+<span class="fc" id="L178">                .url(url)</span>
+<span class="fc" id="L179">                .build();</span>
+
+        // Execute API call asynchronously
+<span class="fc" id="L182">        client.newCall(request).enqueue(new Callback() {</span>
+
+            /**
+             * Called when the request fails (e.g., network error).
+             */
+            @Override
+            public void onFailure(Call call, IOException e) {
+<span class="nc" id="L189">                runOnUiThread(() -&gt;</span>
+<span class="nc" id="L190">                        Toast.makeText(WeatherActivity.this, &quot;Failed to fetch weather data&quot;, Toast.LENGTH_SHORT).show()</span>
+                );
+<span class="nc" id="L192">            }</span>
+
+            /**
+             * Called when the API response is received.
+             * Parses JSON response and updates UI accordingly.
+             */
+            @Override
+            public void onResponse(Call call, Response response) throws IOException {
+<span class="pc bpc" id="L200" title="2 of 4 branches missed.">                if (!response.isSuccessful() || response.body() == null) {</span>
+<span class="nc" id="L201">                    runOnUiThread(() -&gt;</span>
+<span class="nc" id="L202">                            Toast.makeText(WeatherActivity.this, &quot;Weather API error&quot;, Toast.LENGTH_SHORT).show()</span>
+                    );
+<span class="nc" id="L204">                    return;</span>
+                }
+
+<span class="fc" id="L207">                String responseBody = response.body().string();</span>
+
+                try {
+                    // Parse JSON response
+<span class="fc" id="L211">                    JSONObject jsonObject = new JSONObject(responseBody);</span>
+
+<span class="fc" id="L213">                    JSONObject mainObject = jsonObject.getJSONObject(&quot;main&quot;);</span>
+<span class="fc" id="L214">                    JSONObject weatherObject = jsonObject.getJSONArray(&quot;weather&quot;).getJSONObject(0);</span>
+<span class="fc" id="L215">                    JSONObject windObject = jsonObject.getJSONObject(&quot;wind&quot;);</span>
+
+<span class="fc" id="L217">                    double temperature = mainObject.getDouble(&quot;temp&quot;);</span>
+<span class="fc" id="L218">                    int humidity = mainObject.getInt(&quot;humidity&quot;);</span>
+<span class="fc" id="L219">                    String weatherDescription = weatherObject.getString(&quot;description&quot;);</span>
+<span class="fc" id="L220">                    double windSpeed = windObject.getDouble(&quot;speed&quot;);</span>
+
+                    // Store for WeatherInsightsActivity
+<span class="fc" id="L223">                    fetchedTemp = temperature;</span>
+<span class="fc" id="L224">                    fetchedDesc = weatherDescription;</span>
+<span class="fc" id="L225">                    fetchedHumidity = humidity;</span>
+<span class="fc" id="L226">                    fetchedWind = windSpeed;</span>
+<span class="fc" id="L227">                    weatherFetched = true;</span>
+
+                    // Generate current timestamp for display
+<span class="fc" id="L230">                    String updatedTime = new SimpleDateFormat(&quot;yyyy-MM-dd HH:mm:ss&quot;, Locale.getDefault())</span>
+<span class="fc" id="L231">                            .format(new Date());</span>
+
+                    // Update UI on main thread
+<span class="fc" id="L234">                    runOnUiThread(() -&gt; {</span>
+<span class="fc" id="L235">                        tvTemperature.setText(&quot;Temperature: &quot; + temperature + &quot; °C&quot;);</span>
+<span class="fc" id="L236">                        tvWeather.setText(&quot;Weather: &quot; + weatherDescription);</span>
+<span class="fc" id="L237">                        tvHumidity.setText(&quot;Humidity: &quot; + humidity + &quot;%&quot;);</span>
+<span class="fc" id="L238">                        tvWind.setText(&quot;Wind: &quot; + windSpeed + &quot; m/s&quot;);</span>
+<span class="fc" id="L239">                        tvDateTime.setText(&quot;Date/Time: &quot; + updatedTime);</span>
+<span class="fc" id="L240">                    });</span>
+
+<span class="nc" id="L242">                } catch (Exception e) {</span>
+<span class="nc" id="L243">                    runOnUiThread(() -&gt;</span>
+<span class="nc" id="L244">                            Toast.makeText(WeatherActivity.this, &quot;Failed to parse weather data&quot;, Toast.LENGTH_SHORT).show()</span>
+                    );
+<span class="fc" id="L246">                }</span>
+<span class="fc" id="L247">            }</span>
+        });
+<span class="fc" id="L249">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

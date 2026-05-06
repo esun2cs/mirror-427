@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ThemeHelper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">edu.uiuc.cs427app</a> &gt; <span class="el_source">ThemeHelper.java</span></div><h1>ThemeHelper.java</h1><pre class="source lang-java linenums">package edu.uiuc.cs427app;
+
+import android.graphics.Color;
+import android.util.Log;
+import org.json.JSONObject;
+
+
+/**
+ * Helper class for generating and parsing LLM-driven UI themes.
+ * Provides utilities to build prompts for the Gemini API, parse the
+ * JSON response into color values, and supply a default fallback theme
+ * when the API call fails.
+ */
+<span class="nc" id="L14">public class ThemeHelper {</span>
+
+    /** Log tag for debug and error messages. */
+    private static final String TAG = &quot;ThemeHelper&quot;;
+
+    /** Default background color (white) used when LLM generation fails. */
+<span class="nc" id="L20">    private static final int DEFAULT_BACKGROUND = Color.parseColor(&quot;#FFFFFF&quot;);</span>
+
+    /** Default text color (black) used when LLM generation fails. */
+<span class="nc" id="L23">    private static final int DEFAULT_TEXT = Color.parseColor(&quot;#000000&quot;);</span>
+
+    /** Default accent color (purple) used when LLM generation fails. */
+<span class="nc" id="L26">    private static final int DEFAULT_ACCENT = Color.parseColor(&quot;#6200EE&quot;);</span>
+
+    /**
+     * Data class holding the three color values that define a generated theme.
+     * Colors are stored as Android color ints (packed ARGB).
+     */
+    public static class Theme {
+        /** Background color for the main layout. */
+        public int backgroundColor;
+
+        /** Primary text color. */
+        public int textColor;
+
+        /** Accent color used for buttons and highlights. */
+        public int accentColor;
+
+        /**
+         * Constructs a Theme with the given color values.
+         *
+         * @param bg     the background color int
+         * @param text   the text color int
+         * @param accent the accent color int
+         */
+<span class="fc" id="L49">        public Theme(int bg, int text, int accent) {</span>
+<span class="fc" id="L50">            this.backgroundColor = bg;</span>
+<span class="fc" id="L51">            this.textColor = text;</span>
+<span class="fc" id="L52">            this.accentColor = accent;</span>
+<span class="fc" id="L53">        }</span>
+    }
+
+    /**
+     * Builds the prompt string to send to the Gemini API.
+     * Instructs the model to return only valid JSON with hex color values
+     * for backgroundColor, textColor, and accentColor.
+     *
+     * @param description the user's natural language theme description
+     * @return the formatted prompt string
+     */
+    public static String buildPrompt(String description) {
+<span class="nc" id="L65">        return &quot;You are a UI theme generator. The user wants a theme described as: \&quot;&quot;</span>
+                + description + &quot;\&quot;. &quot;
+                + &quot;Respond ONLY with a valid JSON object, no extra text, no markdown. &quot;
+                + &quot;The JSON must have exactly these keys: &quot;
+                + &quot;\&quot;backgroundColor\&quot; (hex), \&quot;textColor\&quot; (hex), \&quot;accentColor\&quot; (hex). &quot;
+                + &quot;Example: {\&quot;backgroundColor\&quot;: \&quot;#1A1A2E\&quot;, \&quot;textColor\&quot;: \&quot;#E0E0E0\&quot;, \&quot;accentColor\&quot;: \&quot;#FF6F61\&quot;}&quot;;
+    }
+
+    /**
+     * Parses a JSON string returned by the Gemini API into a {@link Theme} object.
+     * Strips markdown code fences if present (e.g., {@code ```json ... ```}).
+     * Falls back to the default theme if parsing fails for any reason.
+     *
+     * @param json the raw text response from the Gemini API
+     * @return a parsed Theme, or the default theme on failure
+     */
+    public static Theme parseTheme(String json) {
+        try {
+<span class="nc" id="L83">            String cleaned = json.trim()</span>
+<span class="nc" id="L84">                    .replace(&quot;```json&quot;, &quot;&quot;)</span>
+<span class="nc" id="L85">                    .replace(&quot;```&quot;, &quot;&quot;)</span>
+<span class="nc" id="L86">                    .trim();</span>
+<span class="nc" id="L87">            JSONObject obj = new JSONObject(cleaned);</span>
+<span class="nc" id="L88">            int bg = Color.parseColor(obj.getString(&quot;backgroundColor&quot;));</span>
+<span class="nc" id="L89">            int text = Color.parseColor(obj.getString(&quot;textColor&quot;));</span>
+<span class="nc" id="L90">            int accent = Color.parseColor(obj.getString(&quot;accentColor&quot;));</span>
+<span class="nc" id="L91">            return new Theme(bg, text, accent);</span>
+<span class="nc" id="L92">        } catch (Exception e) {</span>
+<span class="nc" id="L93">            Log.e(TAG, &quot;Failed to parse LLM theme, using default&quot;, e);</span>
+<span class="nc" id="L94">            return getDefaultTheme();</span>
+        }
+    }
+
+    /**
+     * Returns the default fallback theme (white background, black text,
+     * purple accent) used when LLM generation fails or is unavailable.
+     *
+     * @return a Theme with default color values
+     */
+    public static Theme getDefaultTheme() {
+<span class="nc" id="L105">        return new Theme(DEFAULT_BACKGROUND, DEFAULT_TEXT, DEFAULT_ACCENT);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

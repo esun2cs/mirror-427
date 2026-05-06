@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LogInAuthActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">edu.uiuc.cs427app</a> &gt; <span class="el_source">LogInAuthActivity.java</span></div><h1>LogInAuthActivity.java</h1><pre class="source lang-java linenums">package edu.uiuc.cs427app;
+
+import android.accounts.Account;
+import android.accounts.AccountManager;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.util.Log;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+/**
+ * Authentication screen that handles user sign-in and sign-up with
+ * LLM-driven UI theme generation. This is the launcher activity — the
+ * first screen users see when opening the app. It uses the Android
+ * {@link AccountManager} to store and verify user credentials, and calls
+ * the Gemini API to generate a personalized color theme from a natural
+ * language description provided by the user.
+ */
+<span class="fc" id="L31">public class LogInAuthActivity extends AppCompatActivity {</span>
+
+    /** Log tag for debug and error messages. */
+    private static final String TAG = &quot;LogInAuthActivity&quot;;
+
+    /** Account type identifier registered with the Android AccountManager. */
+    private static final String ACCOUNT_TYPE = &quot;edu.uiuc.cs427app&quot;;
+
+    /** SharedPreferences file name for storing per-user theme data. */
+    private static final String PREFS_NAME = &quot;user_themes&quot;;
+
+    /** Input field for the username. */
+    private EditText usernameInput;
+
+    /** Input field for the password. */
+    private EditText passwordInput;
+
+    /** Input field for the natural language theme description. */
+    private EditText themeInput;
+
+    /** System AccountManager used to store and verify user accounts. */
+    private AccountManager accountManager;
+
+    /**
+     * Initializes the login screen. Wires up the username, password,
+     * and theme description input fields, and sets click listeners on
+     * the login and signup buttons.
+     *
+     * @param savedInstanceState the saved instance state bundle, or null
+     */
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L63">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L64">        setContentView(R.layout.activity_log_in_authentication);</span>
+
+<span class="fc" id="L66">        usernameInput = findViewById(R.id.editUsername);</span>
+<span class="fc" id="L67">        passwordInput = findViewById(R.id.editPassword);</span>
+<span class="fc" id="L68">        themeInput = findViewById(R.id.editThemeDescription);</span>
+
+<span class="fc" id="L70">        accountManager = AccountManager.get(this);</span>
+
+<span class="fc" id="L72">        Button loginBtn = findViewById(R.id.buttonLogin);</span>
+<span class="fc" id="L73">        Button signupBtn = findViewById(R.id.buttonSignup);</span>
+
+<span class="fc" id="L75">        loginBtn.setOnClickListener(v -&gt; login());</span>
+<span class="fc" id="L76">        signupBtn.setOnClickListener(v -&gt; signup());</span>
+<span class="fc" id="L77">    }</span>
+
+    /**
+     * Authenticates an existing user. Retrieves all accounts of this app's
+     * type from the {@link AccountManager}, checks if the entered username
+     * and password match a stored account, and navigates to
+     * {@link MainActivity} on success. Shows a toast on failure.
+     */
+    private void login() {
+<span class="fc" id="L86">        String username = usernameInput.getText().toString().trim();</span>
+<span class="fc" id="L87">        String password = passwordInput.getText().toString().trim();</span>
+
+<span class="pc bpc" id="L89" title="2 of 4 branches missed.">        if (username.isEmpty() || password.isEmpty()) {</span>
+<span class="nc" id="L90">            Toast.makeText(this, &quot;Enter username and password&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L91">            return;</span>
+        }
+
+<span class="fc" id="L94">        Account[] accounts = accountManager.getAccountsByType(ACCOUNT_TYPE);</span>
+<span class="pc bpc" id="L95" title="1 of 2 branches missed.">        for (Account acc : accounts) {</span>
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">            if (acc.name.equals(username)) {</span>
+<span class="fc" id="L97">                String storedPassword = accountManager.getPassword(acc);</span>
+<span class="pc bpc" id="L98" title="2 of 4 branches missed.">                if (storedPassword != null &amp;&amp; storedPassword.equals(password)) {</span>
+                    // Try cached colors first to avoid redundant API calls
+<span class="fc" id="L100">                    ThemeHelper.Theme cached = loadThemeColorsForUser(username);</span>
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">                    if (cached != null) {</span>
+<span class="fc" id="L102">                        goToMain(username, cached);</span>
+                    } else {
+<span class="nc" id="L104">                        String savedTheme = loadThemeDescriptionForUser(username);</span>
+<span class="nc" id="L105">                        generateAndApplyTheme(savedTheme, username);</span>
+                    }
+<span class="fc" id="L107">                    return;</span>
+                }
+            }
+        }
+<span class="nc" id="L111">        Toast.makeText(this, &quot;Invalid credentials&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L112">    }</span>
+
+    /**
+     * Registers a new user. Creates an {@link Account} with the entered
+     * username and password via {@link AccountManager#addAccountExplicitly}.
+     * On success, shows a confirmation toast and navigates to
+     * {@link MainActivity}. On failure (e.g., duplicate username), shows
+     * an error toast.
+     */
+    private void signup() {
+<span class="fc" id="L122">        String username = usernameInput.getText().toString().trim();</span>
+<span class="fc" id="L123">        String password = passwordInput.getText().toString().trim();</span>
+<span class="fc" id="L124">        String themeDescription = themeInput.getText().toString().trim();</span>
+
+<span class="pc bpc" id="L126" title="2 of 4 branches missed.">        if (username.isEmpty() || password.isEmpty()) {</span>
+<span class="nc" id="L127">            Toast.makeText(this, &quot;Username and password cannot be empty&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L128">            return;</span>
+        }
+
+<span class="pc bpc" id="L131" title="1 of 2 branches missed.">        if (themeDescription.isEmpty()) {</span>
+<span class="nc" id="L132">            themeDescription = &quot;clean and minimal&quot;;</span>
+        }
+
+<span class="fc" id="L135">        Account account = new Account(username, ACCOUNT_TYPE);</span>
+<span class="fc" id="L136">        boolean success = accountManager.addAccountExplicitly(account, password, null);</span>
+
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">        if (success) {</span>
+<span class="fc" id="L139">            Toast.makeText(this, &quot;Account created!&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="fc" id="L140">            saveThemeDescriptionForUser(username, themeDescription);</span>
+<span class="fc" id="L141">            ThemeHelper.Theme cached = loadThemeColorsForUser(username);</span>
+<span class="pc bpc" id="L142" title="1 of 2 branches missed.">            if (cached != null) {</span>
+<span class="fc" id="L143">                goToMain(username, cached);</span>
+            } else {
+<span class="nc" id="L145">                generateAndApplyTheme(themeDescription, username);</span>
+            }
+<span class="fc" id="L147">        } else {</span>
+<span class="nc" id="L148">            Toast.makeText(this, &quot;User already exists&quot;, Toast.LENGTH_SHORT).show();</span>
+        }
+<span class="fc" id="L150">    }</span>
+
+    /**
+     * Calls the Gemini API to generate a UI color theme from the user's
+     * natural language description. Runs on a background thread to avoid
+     * blocking the UI. On success, parses the response into a
+     * {@link ThemeHelper.Theme} and navigates to {@link MainActivity}.
+     * Falls back to the default theme if the API call fails.
+     *
+     * @param themeDescription the user's natural language theme description
+     * @param username         the authenticated username
+     */
+    private void generateAndApplyTheme(String themeDescription, String username) {
+<span class="nc" id="L163">        String apiKey = BuildConfig.GEMINI_API_KEY;</span>
+<span class="nc" id="L164">        String prompt = ThemeHelper.buildPrompt(themeDescription);</span>
+
+<span class="nc" id="L166">        Toast.makeText(this, &quot;Generating your theme...&quot;, Toast.LENGTH_SHORT).show();</span>
+
+<span class="nc" id="L168">        new Thread(() -&gt; {</span>
+            try {
+                // Build the REST API URL
+<span class="nc" id="L171">                String urlStr = &quot;https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=&quot; + apiKey;</span>
+<span class="nc" id="L172">                URL url = new URL(urlStr);</span>
+<span class="nc" id="L173">                HttpURLConnection conn = (HttpURLConnection) url.openConnection();</span>
+<span class="nc" id="L174">                conn.setConnectTimeout(15000);</span>
+<span class="nc" id="L175">                conn.setReadTimeout(15000);</span>
+<span class="nc" id="L176">                conn.setRequestMethod(&quot;POST&quot;);</span>
+<span class="nc" id="L177">                conn.setRequestProperty(&quot;Content-Type&quot;, &quot;application/json&quot;);</span>
+<span class="nc" id="L178">                conn.setDoOutput(true);</span>
+
+                // Build the JSON request body
+<span class="nc" id="L181">                String requestBody = &quot;{\&quot;contents\&quot;:[{\&quot;parts\&quot;:[{\&quot;text\&quot;:\&quot;&quot;</span>
+<span class="nc" id="L182">                        + prompt.replace(&quot;\&quot;&quot;, &quot;\\\&quot;&quot;).replace(&quot;\n&quot;, &quot;\\n&quot;)</span>
+                        + &quot;\&quot;}]}]}&quot;;
+
+                // Send the request
+<span class="nc" id="L186">                OutputStream os = conn.getOutputStream();</span>
+<span class="nc" id="L187">                os.write(requestBody.getBytes(&quot;UTF-8&quot;));</span>
+<span class="nc" id="L188">                os.close();</span>
+
+                // Read the response (or error stream on failure)
+<span class="nc" id="L191">                int responseCode = conn.getResponseCode();</span>
+<span class="nc" id="L192">                BufferedReader br = new BufferedReader(</span>
+                        new InputStreamReader(
+<span class="nc bnc" id="L194" title="All 2 branches missed.">                                responseCode &gt;= 400 ? conn.getErrorStream() : conn.getInputStream(),</span>
+                                &quot;UTF-8&quot;));
+<span class="nc" id="L196">                StringBuilder response = new StringBuilder();</span>
+                String line;
+<span class="nc bnc" id="L198" title="All 2 branches missed.">                while ((line = br.readLine()) != null) {</span>
+<span class="nc" id="L199">                    response.append(line);</span>
+                }
+<span class="nc" id="L201">                br.close();</span>
+
+<span class="nc bnc" id="L203" title="All 2 branches missed.">                if (responseCode &gt;= 400) {</span>
+<span class="nc" id="L204">                    throw new RuntimeException(&quot;API returned HTTP &quot; + responseCode + &quot;: &quot; + response);</span>
+                }
+
+                // Parse the response JSON to get the text
+<span class="nc" id="L208">                JSONObject json = new JSONObject(response.toString());</span>
+<span class="nc" id="L209">                String resultText = json</span>
+<span class="nc" id="L210">                        .getJSONArray(&quot;candidates&quot;)</span>
+<span class="nc" id="L211">                        .getJSONObject(0)</span>
+<span class="nc" id="L212">                        .getJSONObject(&quot;content&quot;)</span>
+<span class="nc" id="L213">                        .getJSONArray(&quot;parts&quot;)</span>
+<span class="nc" id="L214">                        .getJSONObject(0)</span>
+<span class="nc" id="L215">                        .getString(&quot;text&quot;);</span>
+
+<span class="nc" id="L217">                Log.d(TAG, &quot;Gemini response: &quot; + resultText);</span>
+
+<span class="nc" id="L219">                ThemeHelper.Theme theme = ThemeHelper.parseTheme(resultText);</span>
+<span class="nc" id="L220">                saveThemeColorsForUser(username, theme);</span>
+<span class="nc" id="L221">                runOnUiThread(() -&gt; goToMain(username, theme));</span>
+
+<span class="nc" id="L223">            } catch (Exception e) {</span>
+<span class="nc" id="L224">                Log.e(TAG, &quot;Gemini API call failed: &quot; + e.getMessage(), e);</span>
+<span class="nc" id="L225">                ThemeHelper.Theme defaultTheme = ThemeHelper.getDefaultTheme();</span>
+<span class="nc" id="L226">                runOnUiThread(() -&gt; goToMain(username, defaultTheme));</span>
+<span class="nc" id="L227">            }</span>
+<span class="nc" id="L228">        }).start();</span>
+<span class="nc" id="L229">    }</span>
+
+    /**
+     * Saves the user's theme description to SharedPreferences so it can
+     * be reloaded on subsequent logins.
+     *
+     * @param username    the user whose description to save
+     * @param description the natural language theme description
+     */
+    private void saveThemeDescriptionForUser(String username, String description) {
+<span class="fc" id="L239">        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);</span>
+<span class="fc" id="L240">        prefs.edit().putString(username.toLowerCase() + &quot;_description&quot;, description).apply();</span>
+<span class="fc" id="L241">    }</span>
+
+    /**
+     * Loads the saved theme description for a given user from SharedPreferences.
+     * Returns &quot;clean and minimal&quot; as the default if no description was saved.
+     *
+     * @param username the user whose description to load
+     * @return the saved theme description, or &quot;clean and minimal&quot; as default
+     */
+    private String loadThemeDescriptionForUser(String username) {
+<span class="nc" id="L251">        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);</span>
+<span class="nc" id="L252">        return prefs.getString(username.toLowerCase() + &quot;_description&quot;, &quot;clean and minimal&quot;);</span>
+    }
+
+    /**
+     * Saves the generated theme color values for a user to SharedPreferences.
+     *
+     * @param username the user whose theme to save
+     * @param theme    the generated {@link ThemeHelper.Theme} containing color values
+     */
+    private void saveThemeColorsForUser(String username, ThemeHelper.Theme theme) {
+<span class="nc" id="L262">        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);</span>
+<span class="nc" id="L263">        prefs.edit()</span>
+<span class="nc" id="L264">                .putInt(username.toLowerCase() + &quot;_bg&quot;, theme.backgroundColor)</span>
+<span class="nc" id="L265">                .putInt(username.toLowerCase() + &quot;_text&quot;, theme.textColor)</span>
+<span class="nc" id="L266">                .putInt(username.toLowerCase() + &quot;_accent&quot;, theme.accentColor)</span>
+<span class="nc" id="L267">                .putBoolean(username.toLowerCase() + &quot;_cached&quot;, true)</span>
+<span class="nc" id="L268">                .apply();</span>
+<span class="nc" id="L269">    }</span>
+
+    /**
+     * Loads cached theme colors for a user from SharedPreferences.
+     * Returns {@code null} if no cached theme exists, signalling that
+     * a fresh Gemini API call is needed.
+     *
+     * @param username the user whose cached theme to load
+     * @return the cached {@link ThemeHelper.Theme}, or null if not cached
+     */
+    private ThemeHelper.Theme loadThemeColorsForUser(String username) {
+<span class="fc" id="L280">        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);</span>
+<span class="pc bpc" id="L281" title="1 of 2 branches missed.">        if (!prefs.getBoolean(username.toLowerCase() + &quot;_cached&quot;, false)) {</span>
+<span class="nc" id="L282">            return null;</span>
+        }
+<span class="fc" id="L284">        int bg = prefs.getInt(username.toLowerCase() + &quot;_bg&quot;, 0xFFFFFFFF);</span>
+<span class="fc" id="L285">        int text = prefs.getInt(username.toLowerCase() + &quot;_text&quot;, 0xFF000000);</span>
+<span class="fc" id="L286">        int accent = prefs.getInt(username.toLowerCase() + &quot;_accent&quot;, 0xFF6200EE);</span>
+<span class="fc" id="L287">        return new ThemeHelper.Theme(bg, text, accent);</span>
+    }
+
+    /**
+     * Navigates to {@link MainActivity}, passing the authenticated username
+     * and theme colors as Intent extras. Finishes this activity so the user
+     * cannot navigate back to the login screen with the back button.
+     *
+     * @param username the authenticated user's name
+     * @param theme    the generated {@link ThemeHelper.Theme} to apply
+     */
+    private void goToMain(String username, ThemeHelper.Theme theme) {
+<span class="fc" id="L299">        Intent intent = new Intent(this, MainActivity.class);</span>
+<span class="fc" id="L300">        intent.putExtra(&quot;username&quot;, username);</span>
+<span class="fc" id="L301">        intent.putExtra(&quot;bgColor&quot;, theme.backgroundColor);</span>
+<span class="fc" id="L302">        intent.putExtra(&quot;textColor&quot;, theme.textColor);</span>
+<span class="fc" id="L303">        intent.putExtra(&quot;accentColor&quot;, theme.accentColor);</span>
+<span class="fc" id="L304">        startActivity(intent);</span>
+<span class="fc" id="L305">        finish();</span>
+<span class="fc" id="L306">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,0 +1,562 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MainActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">edu.uiuc.cs427app</a> &gt; <span class="el_source">MainActivity.java</span></div><h1>MainActivity.java</h1><pre class="source lang-java linenums">package edu.uiuc.cs427app;
+
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.text.InputType;
+import android.util.TypedValue;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
+
+/**
+ * Main screen after authentication: per-user city list with add/remove, Nominatim validation,
+ * persistence, and theme colors passed from {@link LogInAuthActivity}.
+ */
+<span class="fc" id="L40">public class MainActivity extends AppCompatActivity {</span>
+
+    /**
+     * When true, skips Nominatim validation to keep instrumentation tests
+     * deterministic and independent of network/service behavior.
+     */
+<span class="fc" id="L46">    private boolean testModeSkipValidation = false;</span>
+
+    private LinearLayout locationsContainer;
+    private TextView emptyLocationsText;
+    private String username;
+
+    /** Theme colors from login (defaults match {@link ThemeHelper} fallback). */
+<span class="fc" id="L53">    private int bgColor = 0xFFFFFFFF;</span>
+<span class="fc" id="L54">    private int textColor = 0xFF000000;</span>
+<span class="fc" id="L55">    private int accentColor = 0xFF6200EE;</span>
+
+<span class="fc" id="L57">    private final ArrayList&lt;String&gt; cities = new ArrayList&lt;&gt;();</span>
+
+    /**
+     * Initializes the main screen. Reads theme colors from the launching
+     * Intent, loads the user's saved city list, and wires add/logout buttons.
+     *
+     * @param savedInstanceState the saved instance state bundle, or null
+     */
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L67">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L68">        setContentView(R.layout.activity_main);</span>
+
+<span class="fc" id="L70">        testModeSkipValidation = getIntent().getBooleanExtra(&quot;testModeSkipValidation&quot;, false);</span>
+
+<span class="fc" id="L72">        bgColor = getIntent().getIntExtra(&quot;bgColor&quot;, bgColor);</span>
+<span class="fc" id="L73">        textColor = getIntent().getIntExtra(&quot;textColor&quot;, textColor);</span>
+<span class="fc" id="L74">        accentColor = getIntent().getIntExtra(&quot;accentColor&quot;, accentColor);</span>
+
+<span class="fc" id="L76">        locationsContainer = findViewById(R.id.locationsContainer);</span>
+<span class="fc" id="L77">        emptyLocationsText = findViewById(R.id.textEmptyLocations);</span>
+<span class="fc" id="L78">        Button buttonNew = findViewById(R.id.buttonAddLocation);</span>
+<span class="fc" id="L79">        Button logoutBtn = findViewById(R.id.buttonLogout);</span>
+
+<span class="fc" id="L81">        applyThemeToStaticViews();</span>
+
+<span class="fc" id="L83">        buttonNew.setOnClickListener(v -&gt; showAddLocationDialog());</span>
+
+<span class="fc" id="L85">        username = getIntent().getStringExtra(&quot;username&quot;);</span>
+<span class="pc bpc" id="L86" title="1 of 2 branches missed.">        if (username != null) {</span>
+<span class="fc" id="L87">            setTitle(&quot;Team 418 - &quot; + username);</span>
+        }
+
+<span class="fc" id="L90">        loadCitiesForUser();</span>
+<span class="fc" id="L91">        renderCities();</span>
+
+<span class="fc" id="L93">        logoutBtn.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L94">            Intent intent = new Intent(this, LogInAuthActivity.class);</span>
+<span class="fc" id="L95">            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);</span>
+<span class="fc" id="L96">            startActivity(intent);</span>
+<span class="fc" id="L97">            finish();</span>
+<span class="fc" id="L98">        });</span>
+<span class="fc" id="L99">    }</span>
+
+    /**
+     * Applies background and text/accent colors from the login theme to views declared in the layout.
+     */
+    private void applyThemeToStaticViews() {
+<span class="fc" id="L105">        View mainLayout = findViewById(R.id.mainLayout);</span>
+<span class="fc" id="L106">        mainLayout.setBackgroundColor(bgColor);</span>
+
+<span class="fc" id="L108">        TextView tvTitle = findViewById(R.id.textView3);</span>
+<span class="fc" id="L109">        TextView tvLocations = findViewById(R.id.textView4);</span>
+<span class="fc" id="L110">        tvTitle.setTextColor(textColor);</span>
+<span class="fc" id="L111">        tvLocations.setTextColor(textColor);</span>
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">        if (emptyLocationsText != null) {</span>
+<span class="fc" id="L113">            emptyLocationsText.setTextColor(textColor);</span>
+        }
+
+<span class="fc" id="L116">        Button addBtn = findViewById(R.id.buttonAddLocation);</span>
+<span class="fc" id="L117">        Button logoutBtn = findViewById(R.id.buttonLogout);</span>
+<span class="fc" id="L118">        addBtn.setBackgroundColor(accentColor);</span>
+<span class="fc" id="L119">        logoutBtn.setBackgroundColor(accentColor);</span>
+<span class="fc" id="L120">    }</span>
+
+    /**
+     * Shows an input dialog for the user to type a city name.
+     * On confirmation, passes input to {@link #attemptAddCity(String)}.
+     */
+    private void showAddLocationDialog() {
+<span class="fc" id="L127">        final EditText input = new EditText(this);</span>
+<span class="fc" id="L128">        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);</span>
+<span class="fc" id="L129">        input.setHint(&quot;City name (e.g., Champaign)&quot;);</span>
+
+<span class="fc" id="L131">        new AlertDialog.Builder(this)</span>
+<span class="fc" id="L132">                .setTitle(&quot;Add a location&quot;)</span>
+<span class="fc" id="L133">                .setView(input)</span>
+<span class="fc" id="L134">                .setPositiveButton(&quot;Add&quot;, (dialog, which) -&gt; {</span>
+<span class="fc" id="L135">                    String city = input.getText().toString().trim();</span>
+<span class="fc" id="L136">                    attemptAddCity(city);</span>
+<span class="fc" id="L137">                })</span>
+<span class="pc" id="L138">                .setNegativeButton(&quot;Cancel&quot;, (dialog, which) -&gt; dialog.dismiss())</span>
+<span class="fc" id="L139">                .show();</span>
+<span class="fc" id="L140">    }</span>
+
+    /**
+     * Validates basic input rules before calling the external geocoding service.
+     * Rejects empty values and duplicate entries already in the user's list.
+     */
+    private void attemptAddCity(String city) {
+<span class="pc bpc" id="L147" title="2 of 4 branches missed.">        if (city == null || city.trim().isEmpty()) {</span>
+<span class="nc" id="L148">            Toast.makeText(this, &quot;Please enter a city name.&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L149">            return;</span>
+        }
+
+<span class="pc bpc" id="L152" title="1 of 2 branches missed.">        if (containsCityIgnoreCase(city)) {</span>
+<span class="nc" id="L153">            Toast.makeText(this, &quot;That city is already in your list.&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L154">            return;</span>
+        }
+
+<span class="pc bpc" id="L157" title="1 of 2 branches missed.">        if (testModeSkipValidation) {</span>
+            // Test-only: bypass external validation so UI tests don't depend on network.
+<span class="pc bpc" id="L159" title="1 of 2 branches missed.">            if (addCityIfMissing(city)) {</span>
+<span class="fc" id="L160">                saveCitiesForUser();</span>
+<span class="fc" id="L161">                renderCities();</span>
+            }
+<span class="fc" id="L163">            return;</span>
+        }
+
+<span class="nc" id="L166">        validateCityWithNominatim(city);</span>
+<span class="nc" id="L167">    }</span>
+
+    /**
+     * Adds a city only if it does not already exist in the list (case-insensitive).
+     *
+     * @return true if the city was added, false if it was already present
+     */
+    private boolean addCityIfMissing(String city) {
+<span class="pc bpc" id="L175" title="1 of 2 branches missed.">        for (String existing : cities) {</span>
+<span class="nc bnc" id="L176" title="All 2 branches missed.">            if (existing.equalsIgnoreCase(city)) {</span>
+<span class="nc" id="L177">                return false;</span>
+            }
+<span class="nc" id="L179">        }</span>
+<span class="fc" id="L180">        cities.add(city);</span>
+<span class="fc" id="L181">        return true;</span>
+    }
+
+    /**
+     * Checks whether a given city name already exists in the list.
+     */
+    private boolean containsCityIgnoreCase(String city) {
+<span class="pc bpc" id="L188" title="1 of 2 branches missed.">        for (String existing : cities) {</span>
+<span class="nc bnc" id="L189" title="All 2 branches missed.">            if (existing.equalsIgnoreCase(city)) return true;</span>
+<span class="nc" id="L190">        }</span>
+<span class="fc" id="L191">        return false;</span>
+    }
+
+    /**
+     * Calls Nominatim on a background thread to verify that a city is real.
+     * If validation succeeds, the city is added and persisted for the current user.
+     */
+    private void validateCityWithNominatim(String city) {
+<span class="nc" id="L199">        AlertDialog progress = new AlertDialog.Builder(this)</span>
+<span class="nc" id="L200">                .setTitle(&quot;Checking location&quot;)</span>
+<span class="nc" id="L201">                .setMessage(&quot;Validating '&quot; + city + &quot;'...&quot;)</span>
+<span class="nc" id="L202">                .setCancelable(false)</span>
+<span class="nc" id="L203">                .create();</span>
+<span class="nc" id="L204">        progress.show();</span>
+
+<span class="nc" id="L206">        new Thread(() -&gt; {</span>
+            ValidationResult result;
+            try {
+<span class="nc" id="L209">                result = nominatimLookup(city);</span>
+<span class="nc" id="L210">            } catch (Exception e) {</span>
+<span class="nc" id="L211">                result = ValidationResult.error(&quot;Couldn't validate right now. Check your connection and try again.&quot;);</span>
+<span class="nc" id="L212">            }</span>
+
+<span class="nc" id="L214">            ValidationResult finalResult = result;</span>
+<span class="nc" id="L215">            runOnUiThread(() -&gt; {</span>
+<span class="nc bnc" id="L216" title="All 2 branches missed.">                if (progress.isShowing()) progress.dismiss();</span>
+
+<span class="nc bnc" id="L218" title="All 2 branches missed.">                if (!finalResult.ok) {</span>
+<span class="nc" id="L219">                    Toast.makeText(this, finalResult.message, Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L220">                    return;</span>
+                }
+
+<span class="nc bnc" id="L223" title="All 2 branches missed.">                if (containsCityIgnoreCase(city)) {</span>
+<span class="nc" id="L224">                    Toast.makeText(this, &quot;That city is already in your list.&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L225">                    return;</span>
+                }
+
+<span class="nc bnc" id="L228" title="All 2 branches missed.">                cities.add(finalResult.canonicalName != null ? finalResult.canonicalName : city);</span>
+<span class="nc" id="L229">                saveCitiesForUser();</span>
+<span class="nc" id="L230">                renderCities();</span>
+<span class="nc bnc" id="L231" title="All 2 branches missed.">                Toast.makeText(this, &quot;Added '&quot; + (finalResult.canonicalName != null ? finalResult.canonicalName : city) + &quot;'.&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L232">            });</span>
+<span class="nc" id="L233">        }).start();</span>
+<span class="nc" id="L234">    }</span>
+
+    /**
+     * Performs a single Nominatim lookup and maps the response to a canonical city name.
+     * Returns an error result for no-match responses, HTTP failures, or weak fuzzy matches.
+     */
+    private ValidationResult nominatimLookup(String city) throws IOException, JSONException {
+<span class="nc" id="L241">        String cityParam = URLEncoder.encode(city, StandardCharsets.UTF_8.name());</span>
+<span class="nc" id="L242">        String urlStr = &quot;https://nominatim.openstreetmap.org/search?city=&quot; + cityParam</span>
+                + &quot;&amp;format=json&amp;limit=1&amp;addressdetails=0&amp;namedetails=1&amp;accept-language=en&quot;;
+<span class="nc" id="L244">        URL url = new URL(urlStr);</span>
+
+<span class="nc" id="L246">        HttpURLConnection conn = (HttpURLConnection) url.openConnection();</span>
+<span class="nc" id="L247">        conn.setRequestMethod(&quot;GET&quot;);</span>
+<span class="nc" id="L248">        conn.setConnectTimeout(10000);</span>
+<span class="nc" id="L249">        conn.setReadTimeout(10000);</span>
+<span class="nc" id="L250">        conn.setRequestProperty(&quot;Accept&quot;, &quot;application/json&quot;);</span>
+<span class="nc" id="L251">        conn.setRequestProperty(&quot;Accept-Language&quot;, &quot;en&quot;);</span>
+<span class="nc" id="L252">        conn.setRequestProperty(&quot;User-Agent&quot;, &quot;CS427App/1.0 (edu.uiuc.cs427app)&quot;);</span>
+
+<span class="nc" id="L254">        int code = conn.getResponseCode();</span>
+<span class="nc bnc" id="L255" title="All 4 branches missed.">        InputStream is = (code &gt;= 200 &amp;&amp; code &lt; 300) ? conn.getInputStream() : conn.getErrorStream();</span>
+<span class="nc" id="L256">        String body = readAll(is);</span>
+<span class="nc" id="L257">        conn.disconnect();</span>
+
+<span class="nc bnc" id="L259" title="All 4 branches missed.">        if (code &lt; 200 || code &gt;= 300) {</span>
+<span class="nc" id="L260">            return ValidationResult.error(&quot;Validation service error (&quot; + code + &quot;). Try again.&quot;);</span>
+        }
+
+<span class="nc" id="L263">        JSONArray arr = new JSONArray(body);</span>
+<span class="nc bnc" id="L264" title="All 2 branches missed.">        if (arr.length() == 0) {</span>
+<span class="nc" id="L265">            return ValidationResult.error(&quot;No matching location found for '&quot; + city + &quot;'.&quot;);</span>
+        }
+
+<span class="nc" id="L268">        JSONObject first = arr.getJSONObject(0);</span>
+<span class="nc" id="L269">        String canonical = null;</span>
+
+<span class="nc" id="L271">        JSONObject nameDetails = first.optJSONObject(&quot;namedetails&quot;);</span>
+<span class="nc bnc" id="L272" title="All 2 branches missed.">        if (nameDetails != null) {</span>
+<span class="nc" id="L273">            String en = nameDetails.optString(&quot;name:en&quot;, &quot;&quot;).trim();</span>
+<span class="nc bnc" id="L274" title="All 2 branches missed.">            if (!en.isEmpty()) canonical = en;</span>
+<span class="nc bnc" id="L275" title="All 2 branches missed.">            if (canonical == null) {</span>
+<span class="nc" id="L276">                String name = nameDetails.optString(&quot;name&quot;, &quot;&quot;).trim();</span>
+<span class="nc bnc" id="L277" title="All 2 branches missed.">                if (!name.isEmpty()) canonical = name;</span>
+            }
+        }
+
+<span class="nc bnc" id="L281" title="All 2 branches missed.">        if (canonical == null) {</span>
+<span class="nc" id="L282">            String displayName = first.optString(&quot;display_name&quot;, &quot;&quot;).trim();</span>
+<span class="nc bnc" id="L283" title="All 2 branches missed.">            if (!displayName.isEmpty()) {</span>
+<span class="nc" id="L284">                canonical = displayName.split(&quot;,&quot;)[0].trim();</span>
+            }
+        }
+
+<span class="nc bnc" id="L288" title="All 4 branches missed.">        if (canonical == null || canonical.isEmpty()) canonical = city.trim();</span>
+
+<span class="nc bnc" id="L290" title="All 2 branches missed.">        if (!isStrongNameMatch(city, canonical)) {</span>
+<span class="nc" id="L291">            return ValidationResult.error(&quot;No matching location found for '&quot; + city + &quot;'.&quot;);</span>
+        }
+
+<span class="nc" id="L294">        return ValidationResult.ok(canonical);</span>
+    }
+
+    /**
+     * Ensures the resolved name from geocoding is close enough to user input
+     * to avoid unrelated fuzzy matches.
+     */
+    private boolean isStrongNameMatch(String userInput, String resolvedName) {
+<span class="nc" id="L302">        String in = normalizeName(userInput);</span>
+<span class="nc" id="L303">        String out = normalizeName(resolvedName);</span>
+<span class="nc bnc" id="L304" title="All 4 branches missed.">        if (in.isEmpty() || out.isEmpty()) return false;</span>
+<span class="nc bnc" id="L305" title="All 2 branches missed.">        if (in.equals(out)) return true;</span>
+<span class="nc bnc" id="L306" title="All 4 branches missed.">        if (out.contains(in) || in.contains(out)) return true;</span>
+
+<span class="nc" id="L308">        Set&lt;String&gt; inTokens = tokens(in);</span>
+<span class="nc" id="L309">        Set&lt;String&gt; outTokens = tokens(out);</span>
+<span class="nc bnc" id="L310" title="All 4 branches missed.">        if (inTokens.isEmpty() || outTokens.isEmpty()) return false;</span>
+
+<span class="nc" id="L312">        int overlap = 0;</span>
+<span class="nc bnc" id="L313" title="All 2 branches missed.">        for (String t : inTokens) {</span>
+<span class="nc bnc" id="L314" title="All 2 branches missed.">            if (outTokens.contains(t)) overlap++;</span>
+<span class="nc" id="L315">        }</span>
+
+<span class="nc" id="L317">        double coverage = (double) overlap / (double) inTokens.size();</span>
+<span class="nc bnc" id="L318" title="All 2 branches missed.">        return coverage &gt;= 0.8;</span>
+    }
+
+    /**
+     * Normalizes a place name for comparison by lowercasing, stripping punctuation,
+     * and removing generic location words.
+     */
+    private String normalizeName(String s) {
+<span class="nc bnc" id="L326" title="All 2 branches missed.">        if (s == null) return &quot;&quot;;</span>
+<span class="nc" id="L327">        String n = s.toLowerCase(Locale.US)</span>
+<span class="nc" id="L328">                .replaceAll(&quot;[^a-z0-9 ]&quot;, &quot; &quot;)</span>
+<span class="nc" id="L329">                .replaceAll(&quot;\\b(city|town|village|municipality)\\b&quot;, &quot; &quot;)</span>
+<span class="nc" id="L330">                .replaceAll(&quot;\\s+&quot;, &quot; &quot;)</span>
+<span class="nc" id="L331">                .trim();</span>
+<span class="nc" id="L332">        return n;</span>
+    }
+
+    /**
+     * Splits a normalized string into unique tokens for overlap-based matching.
+     */
+    private Set&lt;String&gt; tokens(String s) {
+<span class="nc" id="L339">        Set&lt;String&gt; set = new HashSet&lt;&gt;();</span>
+<span class="nc bnc" id="L340" title="All 4 branches missed.">        if (s == null || s.isEmpty()) return set;</span>
+<span class="nc bnc" id="L341" title="All 2 branches missed.">        for (String part : s.split(&quot; &quot;)) {</span>
+<span class="nc" id="L342">            String t = part.trim();</span>
+<span class="nc bnc" id="L343" title="All 2 branches missed.">            if (!t.isEmpty()) set.add(t);</span>
+        }
+<span class="nc" id="L345">        return set;</span>
+    }
+
+    /**
+     * Reads the full contents of an input stream as UTF-8 text.
+     */
+    private String readAll(InputStream is) throws IOException {
+<span class="nc bnc" id="L352" title="All 2 branches missed.">        if (is == null) return &quot;&quot;;</span>
+<span class="nc" id="L353">        BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));</span>
+<span class="nc" id="L354">        StringBuilder sb = new StringBuilder();</span>
+        String line;
+<span class="nc bnc" id="L356" title="All 2 branches missed.">        while ((line = br.readLine()) != null) {</span>
+<span class="nc" id="L357">            sb.append(line);</span>
+        }
+<span class="nc" id="L359">        br.close();</span>
+<span class="nc" id="L360">        return sb.toString();</span>
+    }
+
+    /**
+     * Removes a city by list index, persists the change, and refreshes the UI.
+     */
+    private void removeCityAt(int index) {
+<span class="pc bpc" id="L367" title="2 of 4 branches missed.">        if (index &lt; 0 || index &gt;= cities.size()) return;</span>
+<span class="fc" id="L368">        cities.remove(index);</span>
+<span class="fc" id="L369">        saveCitiesForUser();</span>
+<span class="fc" id="L370">        renderCities();</span>
+<span class="fc" id="L371">    }</span>
+
+    /**
+     * Rebuilds the location rows based on the in-memory city list.
+     * Each row includes Weather, Map, and Remove City buttons, themed with accent/text colors.
+     */
+    private void renderCities() {
+<span class="pc bpc" id="L378" title="1 of 2 branches missed.">        if (locationsContainer == null) return;</span>
+
+<span class="fc" id="L380">        locationsContainer.removeAllViews();</span>
+
+<span class="fc bfc" id="L382" title="All 2 branches covered.">        if (cities.isEmpty()) {</span>
+<span class="pc bpc" id="L383" title="1 of 2 branches missed.">            if (emptyLocationsText != null) emptyLocationsText.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L384">            return;</span>
+        }
+
+<span class="pc bpc" id="L387" title="1 of 2 branches missed.">        if (emptyLocationsText != null) emptyLocationsText.setVisibility(View.GONE);</span>
+
+<span class="fc" id="L389">        int buttonGapPx = (int) TypedValue.applyDimension(</span>
+<span class="fc" id="L390">                TypedValue.COMPLEX_UNIT_DIP, 8, getResources().getDisplayMetrics());</span>
+
+<span class="fc bfc" id="L392" title="All 2 branches covered.">        for (int i = 0; i &lt; cities.size(); i++) {</span>
+<span class="fc" id="L393">            final int idx = i;</span>
+<span class="fc" id="L394">            final String city = cities.get(i);</span>
+
+<span class="fc" id="L396">            LinearLayout row = new LinearLayout(this);</span>
+<span class="fc" id="L397">            row.setOrientation(LinearLayout.HORIZONTAL);</span>
+<span class="fc" id="L398">            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(</span>
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+<span class="pc bpc" id="L402" title="1 of 2 branches missed.">            if (i &lt; cities.size() - 1) {</span>
+<span class="nc" id="L403">                rowLp.bottomMargin = buttonGapPx;</span>
+            }
+<span class="fc" id="L405">            row.setLayoutParams(rowLp);</span>
+
+<span class="fc" id="L407">            TextView cityLabel = new TextView(this);</span>
+<span class="fc" id="L408">            LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(</span>
+                    0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    2f
+            );
+<span class="fc" id="L413">            cityLabel.setLayoutParams(labelParams);</span>
+<span class="fc" id="L414">            cityLabel.setText(city);</span>
+<span class="fc" id="L415">            cityLabel.setTextColor(textColor);</span>
+
+<span class="fc" id="L417">            Button weatherButton = new Button(this);</span>
+<span class="fc" id="L418">            weatherButton.setText(&quot;Weather&quot;);</span>
+<span class="fc" id="L419">            weatherButton.setBackgroundColor(accentColor);</span>
+<span class="fc" id="L420">            LinearLayout.LayoutParams weatherLp = new LinearLayout.LayoutParams(</span>
+                    0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    1.3f
+            );
+<span class="fc" id="L425">            weatherButton.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L426">                Intent intent = new Intent(this, WeatherActivity.class);</span>
+<span class="fc" id="L427">                intent.putExtra(&quot;city&quot;, city);</span>
+<span class="fc" id="L428">                intent.putExtra(&quot;bgColor&quot;, bgColor);</span>
+<span class="fc" id="L429">                intent.putExtra(&quot;textColor&quot;, textColor);</span>
+<span class="fc" id="L430">                intent.putExtra(&quot;accentColor&quot;, accentColor);</span>
+<span class="fc" id="L431">                startActivity(intent);</span>
+<span class="fc" id="L432">            });</span>
+<span class="fc" id="L433">            weatherLp.setMarginStart(buttonGapPx);</span>
+<span class="fc" id="L434">            weatherButton.setLayoutParams(weatherLp);</span>
+
+<span class="fc" id="L436">            Button mapButton = new Button(this);</span>
+<span class="fc" id="L437">            mapButton.setText(&quot;Map&quot;);</span>
+<span class="fc" id="L438">            mapButton.setBackgroundColor(accentColor);</span>
+<span class="fc" id="L439">            LinearLayout.LayoutParams mapLp = new LinearLayout.LayoutParams(</span>
+                    0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    0.7f
+            );
+<span class="fc" id="L444">            mapButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L445">                Intent intent = new Intent(this, MapActivity.class);</span>
+<span class="nc" id="L446">                intent.putExtra(&quot;city&quot;, city);</span>
+<span class="nc" id="L447">                intent.putExtra(&quot;bgColor&quot;, bgColor);</span>
+<span class="nc" id="L448">                intent.putExtra(&quot;textColor&quot;, textColor);</span>
+<span class="nc" id="L449">                intent.putExtra(&quot;accentColor&quot;, accentColor);</span>
+<span class="nc" id="L450">                startActivity(intent);</span>
+<span class="nc" id="L451">            });</span>
+<span class="fc" id="L452">            mapLp.setMarginStart(buttonGapPx);</span>
+<span class="fc" id="L453">            mapButton.setLayoutParams(mapLp);</span>
+
+
+<span class="fc" id="L456">            Button removeButton = new Button(this);</span>
+<span class="fc" id="L457">            removeButton.setText(&quot;Remove City&quot;);</span>
+<span class="fc" id="L458">            removeButton.setBackgroundColor(accentColor);</span>
+<span class="fc" id="L459">            LinearLayout.LayoutParams removeLp = new LinearLayout.LayoutParams(</span>
+                    0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    1.7f
+            );
+<span class="fc" id="L464">            removeLp.setMarginStart(buttonGapPx);</span>
+<span class="fc" id="L465">            removeButton.setLayoutParams(removeLp);</span>
+<span class="fc" id="L466">            removeButton.setOnClickListener(v -&gt; confirmRemoveCity(idx, city));</span>
+
+<span class="fc" id="L468">            row.addView(cityLabel);</span>
+<span class="fc" id="L469">            row.addView(weatherButton);</span>
+<span class="fc" id="L470">            row.addView(mapButton);</span>
+<span class="fc" id="L471">            row.addView(removeButton);</span>
+
+<span class="fc" id="L473">            locationsContainer.addView(row);</span>
+        }
+<span class="fc" id="L475">    }</span>
+
+    /**
+     * Asks the user to confirm deletion before removing a city.
+     */
+    private void confirmRemoveCity(int index, String city) {
+<span class="fc" id="L481">        new AlertDialog.Builder(this)</span>
+<span class="fc" id="L482">                .setTitle(&quot;Remove city?&quot;)</span>
+<span class="fc" id="L483">                .setMessage(&quot;Remove '&quot; + city + &quot;' from your locations?&quot;)</span>
+<span class="fc" id="L484">                .setPositiveButton(&quot;Yes, remove&quot;, (dialog, which) -&gt; removeCityAt(index))</span>
+<span class="pc" id="L485">                .setNegativeButton(&quot;No, keep it&quot;, (dialog, which) -&gt; dialog.dismiss())</span>
+<span class="fc" id="L486">                .show();</span>
+<span class="fc" id="L487">    }</span>
+
+    /**
+     * Provides app-local storage for per-user location lists.
+     */
+    private SharedPreferences prefs() {
+<span class="fc" id="L493">        return getSharedPreferences(&quot;user_locations&quot;, Context.MODE_PRIVATE);</span>
+    }
+
+    /**
+     * Builds the storage key for the currently logged-in user.
+     */
+    private String citiesKey() {
+<span class="pc bpc" id="L500" title="1 of 2 branches missed.">        String u = (username == null) ? &quot;&quot; : username.toLowerCase(Locale.US).trim();</span>
+<span class="fc" id="L501">        return &quot;cities_json_&quot; + u;</span>
+    }
+
+    /**
+     * Loads the current user's saved city list from SharedPreferences.
+     */
+    private void loadCitiesForUser() {
+<span class="fc" id="L508">        cities.clear();</span>
+<span class="fc" id="L509">        String raw = prefs().getString(citiesKey(), null);</span>
+<span class="pc bpc" id="L510" title="1 of 4 branches missed.">        if (raw == null || raw.trim().isEmpty()) return;</span>
+
+        try {
+<span class="fc" id="L513">            JSONArray arr = new JSONArray(raw);</span>
+<span class="fc bfc" id="L514" title="All 2 branches covered.">            for (int i = 0; i &lt; arr.length(); i++) {</span>
+<span class="fc" id="L515">                String c = arr.optString(i, &quot;&quot;).trim();</span>
+<span class="pc bpc" id="L516" title="2 of 4 branches missed.">                if (!c.isEmpty() &amp;&amp; addCityIfMissing(c)) {</span>
+                    // added
+                }
+            }
+<span class="nc" id="L520">        } catch (JSONException ignored) {</span>
+            // If parsing fails, treat as empty for now.
+<span class="fc" id="L522">        }</span>
+<span class="fc" id="L523">    }</span>
+
+    /**
+     * Persists the current user's city list as a JSON array string.
+     */
+    private void saveCitiesForUser() {
+<span class="fc" id="L529">        JSONArray arr = new JSONArray();</span>
+<span class="fc bfc" id="L530" title="All 2 branches covered.">        for (String c : cities) {</span>
+<span class="fc" id="L531">            arr.put(c);</span>
+<span class="fc" id="L532">        }</span>
+<span class="fc" id="L533">        prefs().edit().putString(citiesKey(), arr.toString()).apply();</span>
+<span class="fc" id="L534">    }</span>
+
+    /** Simple value object holding the result of a Nominatim city lookup. */
+    private static class ValidationResult {
+        final boolean ok;
+        final String canonicalName;
+        final String message;
+
+        /** @param ok true if lookup succeeded
+         *  @param canonicalName resolved name, or null on failure
+         *  @param message error message, or null on success */
+<span class="nc" id="L545">        private ValidationResult(boolean ok, String canonicalName, String message) {</span>
+<span class="nc" id="L546">            this.ok = ok;</span>
+<span class="nc" id="L547">            this.canonicalName = canonicalName;</span>
+<span class="nc" id="L548">            this.message = message;</span>
+<span class="nc" id="L549">        }</span>
+
+        /** Creates a successful result with the given canonical name. */
+        static ValidationResult ok(String canonicalName) {
+<span class="nc" id="L553">            return new ValidationResult(true, canonicalName, null);</span>
+        }
+
+        /** Creates a failure result with the given user-facing message. */
+        static ValidationResult error(String message) {
+<span class="nc" id="L558">            return new ValidationResult(false, null, message);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

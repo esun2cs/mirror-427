@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Authenticator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">edu.uiuc.cs427app</a> &gt; <span class="el_source">Authenticator.java</span></div><h1>Authenticator.java</h1><pre class="source lang-java linenums">package edu.uiuc.cs427app;
+
+import android.accounts.*;
+import android.content.Context;
+import android.os.Bundle;
+
+/**
+ * Custom {@link AbstractAccountAuthenticator} for the weather app.
+ * Provides stub implementations of all required authenticator methods.
+ * The actual authentication logic (login/signup) is handled in
+ * {@link LogInAuthActivity}; this class simply satisfies the Android
+ * AccountManager framework contract.
+ */
+public class Authenticator extends AbstractAccountAuthenticator {
+
+    /**
+     * Constructs the Authenticator with the given application context.
+     *
+     * @param context the application context used by the superclass
+     */
+    public Authenticator(Context context) {
+<span class="fc" id="L22">        super(context);</span>
+<span class="fc" id="L23">    }</span>
+
+    /**
+     * Returns a Bundle that contains the Intent of the activity that can be
+     * used to edit the properties. Not used in this app.
+     *
+     * @param response    the response to send the result back to the AccountManager
+     * @param accountType the type of account to edit properties for
+     * @return null (not implemented)
+     */
+<span class="nc" id="L33">    @Override public Bundle editProperties(AccountAuthenticatorResponse response, String accountType) { return null; }</span>
+
+    /**
+     * Adds an account of the specified accountType. Not used directly;
+     * account creation is handled by {@link LogInAuthActivity#signup()}.
+     *
+     * @param response         the response to send the result back to the AccountManager
+     * @param accountType      the type of account to add
+     * @param authTokenType    the type of auth token requested
+     * @param requiredFeatures a String array of authenticator-specific features
+     * @param options          a Bundle of authenticator-specific options
+     * @return null (not implemented)
+     */
+<span class="nc" id="L46">    @Override public Bundle addAccount(AccountAuthenticatorResponse response, String accountType, String authTokenType, String[] requiredFeatures, Bundle options) { return null; }</span>
+
+    /**
+     * Checks that the user knows the credentials of an account. Not used in this app.
+     *
+     * @param response the response to send the result back to the AccountManager
+     * @param account  the account whose credentials are to be checked
+     * @param options  a Bundle of authenticator-specific options
+     * @return null (not implemented)
+     */
+<span class="nc" id="L56">    @Override public Bundle confirmCredentials(AccountAuthenticatorResponse response, Account account, Bundle options) { return null; }</span>
+
+    /**
+     * Gets an authtoken for an account. Not used in this app.
+     *
+     * @param response      the response to send the result back to the AccountManager
+     * @param account       the account whose auth token is requested
+     * @param authTokenType the type of auth token requested
+     * @param options       a Bundle of authenticator-specific options
+     * @return null (not implemented)
+     */
+<span class="nc" id="L67">    @Override public Bundle getAuthToken(AccountAuthenticatorResponse response, Account account, String authTokenType, Bundle options) { return null; }</span>
+
+    /**
+     * Returns a display label for the given auth token type. Not used in this app.
+     *
+     * @param authTokenType the type of auth token
+     * @return null (not implemented)
+     */
+<span class="nc" id="L75">    @Override public String getAuthTokenLabel(String authTokenType) { return null; }</span>
+
+    /**
+     * Updates the locally stored credentials for an account. Not used in this app.
+     *
+     * @param response      the response to send the result back to the AccountManager
+     * @param account       the account whose credentials are to be updated
+     * @param authTokenType the type of auth token to update
+     * @param options       a Bundle of authenticator-specific options
+     * @return null (not implemented)
+     */
+<span class="nc" id="L86">    @Override public Bundle updateCredentials(AccountAuthenticatorResponse response, Account account, String authTokenType, Bundle options) { return null; }</span>
+
+    /**
+     * Checks if the account supports all the specified authenticator-specific features.
+     * Not used in this app.
+     *
+     * @param response the response to send the result back to the AccountManager
+     * @param account  the account to check
+     * @param features an array of features to check
+     * @return null (not implemented)
+     */
+<span class="fc" id="L97">    @Override public Bundle hasFeatures(AccountAuthenticatorResponse response, Account account, String[] features) { return null; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
