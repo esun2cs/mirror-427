@@ -2,6 +2,8 @@ package edu.uiuc.cs427app;
 
 import android.location.Address;
 import android.location.Geocoder;
+import android.location.LocationManager;
+import android.location.Location;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.view.View;
@@ -100,6 +102,31 @@ public class MapActivity extends AppCompatActivity {
         mapView.setTileSource(TileSourceFactory.MAPNIK);
         mapView.setBuiltInZoomControls(true);
         mapView.setMultiTouchControls(true);
+
+        // check if mock coordinates were passed in (for testing)
+        double mockLat = getIntent().getDoubleExtra("mock_lat", Double.NaN);
+        double mockLon = getIntent().getDoubleExtra("mock_lon", Double.NaN);
+
+        if (!Double.isNaN(mockLat) && !Double.isNaN(mockLon)) {
+            GeoPoint mockPoint = new GeoPoint(mockLat, mockLon);
+            showPointOnMap(mockPoint, "Mock Location");
+            return; // skip normal city loading
+        }
+
+        // Check if a mock GPS location was injected (used by location mocking tests)
+        LocationManager locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
+        try {
+            Location location = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+            if (location != null) {
+                GeoPoint currentPoint = new GeoPoint(location.getLatitude(), location.getLongitude());
+                latLonText.setText("Latitude: " + currentPoint.getLatitude()
+                        + ", Longitude: " + currentPoint.getLongitude());
+                showPointOnMap(currentPoint, cityName);
+                return;
+            }
+        } catch (SecurityException e) {
+            // no location permission, fall through to geocoder
+        }
 
         retryButton.setOnClickListener(v -> loadCityMap());
 
