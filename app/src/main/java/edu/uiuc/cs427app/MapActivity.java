@@ -227,6 +227,7 @@ public class MapActivity extends AppCompatActivity {
      * @param city  the selected city name
      */
     private void showPointOnMap(GeoPoint point, String city) {
+        if (mapView == null || mapView.getRepository() == null) return;
         mapView.getOverlays().clear();
 
         IMapController controller = mapView.getController();
