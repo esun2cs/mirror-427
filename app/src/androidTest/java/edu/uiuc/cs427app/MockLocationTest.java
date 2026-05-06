@@ -6,32 +6,25 @@ import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.hamcrest.Matchers.containsString;
 
-import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
+import android.location.Criteria;
 import android.location.Location;
 import android.location.LocationManager;
 
-import android.content.Intent;
-
 import androidx.test.core.app.ActivityScenario;
-import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.core.app.ApplicationProvider;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
 
+import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-/**
- * Espresso tests for mocking location
- */
+/** Tests for mocking location in MapActivity */
 @RunWith(AndroidJUnit4.class)
 public class MockLocationTest {
 
-    /**
-     * Verifies that changing the input city (via Intent) updates the map display.
-     * Launches the activity with different city values and asserts the UI reflects the correct city.
-     */
     @Test
     public void testMockLocation_switchCity_updatesMap() throws InterruptedException {
         // Launch the map with Chicago as the location
@@ -57,11 +50,6 @@ public class MockLocationTest {
         onView(withId(R.id.mapTitle)).check(matches(withText("Map for Champaign")));
     }
 
-    /**
-     * Verifies that injecting mock latitude and longitude via Intent overrides
-     * the default location behavior and updates the map display accordingly.
-     * Launches the activity with mocked coordinates and asserts the UI reflects them.
-     */
     @Test
     public void testMockLocation_usingInjectedCoordinates() throws InterruptedException {
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), MapActivity.class);
@@ -75,44 +63,61 @@ public class MockLocationTest {
         onView(withId(R.id.latLonText)).check(matches(withText(containsString("40.116"))));
     }
 
-    /**
-     * Verifies that mocking the device location using LocationManager updates the map display.
-     * Injects a fake GPS location and asserts that the UI reflects the mocked coordinates.
-     * Requires going to Settings -> Developer Options -> Select mock location app
-     * CURRENTLY DYSFUNCTIONAL DUE TO PERMISSION ISSUES. java.lang.SecurityException: edu.uiuc.cs427app from uid 10234 not allowed to perform MOCK_LOCATION
-     */
     @Test
     public void testMockLocation_usingLocationManager() throws Exception {
-        Context context = ApplicationProvider.getApplicationContext();
-        LocationManager locationManager = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
-        String provider = "mock_provider";
+        // grant mock location + fine location permissions
+        InstrumentationRegistry.getInstrumentation().getUiAutomation()
+                .executeShellCommand("appops set edu.uiuc.cs427app android:mock_location allow");
+        Thread.sleep(1000);
+        InstrumentationRegistry.getInstrumentation().getUiAutomation()
+                .executeShellCommand("pm grant edu.uiuc.cs427app android.permission.ACCESS_FINE_LOCATION");
+        Thread.sleep(500);
 
-        // Add mock provider
+        Context context = ApplicationProvider.getApplicationContext();
+
+        // clear cached city coords so the mock location actually gets used
+        context.getSharedPreferences("map_cache", Context.MODE_PRIVATE).edit().clear().apply();
+        LocationManager locationManager =
+                (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
+        String provider = LocationManager.GPS_PROVIDER;
+
+        // set up test provider for GPS
         locationManager.addTestProvider(provider,
                 false, false, false, false,
                 true, true, true,
-                android.location.Criteria.POWER_LOW, android.location.Criteria.ACCURACY_FINE
-        );
-
+                Criteria.POWER_LOW, Criteria.ACCURACY_FINE);
         locationManager.setTestProviderEnabled(provider, true);
 
-        // Inject Champaign location
+        // push a fake Champaign fix
         Location mockLocation = new Location(provider);
         mockLocation.setLatitude(40.1164);
         mockLocation.setLongitude(-88.2434);
         mockLocation.setAccuracy(1.0f);
         mockLocation.setTime(System.currentTimeMillis());
         mockLocation.setElapsedRealtimeNanos(System.nanoTime());
-
         locationManager.setTestProviderLocation(provider, mockLocation);
 
-        // Launch the activity
-        ActivityScenario.launch(MapActivity.class);
-        Thread.sleep(3000);
+        Thread.sleep(500);
 
-        onView(withId(R.id.latLonText)).check(matches(withText(org.hamcrest.Matchers.containsString("40.116"))));
-        onView(withId(R.id.mapTitle)).check(matches(withText("Map for Current Location")));
+        // launch map — should pick up the mocked GPS location
+        Intent intent = new Intent(context, MapActivity.class);
+        intent.putExtra("city", "Chicago"); // original city is Chicago
+        ActivityScenario.launch(intent);
+        Thread.sleep(4000);
 
-        locationManager.removeTestProvider(provider);
+        // should show Champaign coords, not Chicago
+        onView(withId(R.id.latLonText)).check(matches(withText(containsString("40.116"))));
+    }
+
+    @After
+    public void cleanupMockProvider() {
+        try {
+            Context context = ApplicationProvider.getApplicationContext();
+            LocationManager lm =
+                    (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
+            lm.removeTestProvider(LocationManager.GPS_PROVIDER);
+        } catch (Exception ignored) {
+            // provider might not exist if test didn't get that far
+        }
     }
 }

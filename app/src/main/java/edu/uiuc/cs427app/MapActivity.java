@@ -103,7 +103,7 @@ public class MapActivity extends AppCompatActivity {
         mapView.setBuiltInZoomControls(true);
         mapView.setMultiTouchControls(true);
 
-        // Mock location override (for testing) (for the testMockLocation_usingInjectedCoordinates() test)
+        // check if mock coordinates were passed in (for testing)
         double mockLat = getIntent().getDoubleExtra("mock_lat", Double.NaN);
         double mockLon = getIntent().getDoubleExtra("mock_lon", Double.NaN);
 
@@ -113,17 +113,19 @@ public class MapActivity extends AppCompatActivity {
             return; // skip normal city loading
         }
 
-        // Allow app to react to mocked GPS for testing, add option for reading device location for the testMockLocation_usingLocationManager() test
+        // Check if a mock GPS location was injected (used by location mocking tests)
         LocationManager locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
         try {
-            Location location = locationManager.getLastKnownLocation("mock_provider");
+            Location location = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
             if (location != null) {
                 GeoPoint currentPoint = new GeoPoint(location.getLatitude(), location.getLongitude());
-                showPointOnMap(currentPoint, "Current Location");
-                return; // skip city geocoder
+                latLonText.setText("Latitude: " + currentPoint.getLatitude()
+                        + ", Longitude: " + currentPoint.getLongitude());
+                showPointOnMap(currentPoint, cityName);
+                return;
             }
         } catch (SecurityException e) {
-            e.printStackTrace();
+            // no location permission, fall through to geocoder
         }
 
         retryButton.setOnClickListener(v -> loadCityMap());
