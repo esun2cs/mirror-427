@@ -326,5 +326,5 @@ We discussed the final remaining tasks left to complete, mainly pertaining to th
 |emagutu2|4th credit hour full run|Help with final submissions|
 |pochunk2|Iteration 5 PDF report|Help with final submissions|
 |weiw15|Iteration 5 PDF report|Help with final submissions|
-|liyangw4|PDF submission work for 4th credit hour|Help with final submissions|
+|liyangw4|PDF submission work for iteration 5|Help with final submissions|
 
